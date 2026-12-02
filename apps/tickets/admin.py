@@ -13,7 +13,7 @@ from apps.tickets.constants import (
 )
 from apps.tickets.forms import TicketStatusForm
 from apps.tickets.models import Ticket, TicketComment
-from apps.tickets.services import add_ticket_comment, change_ticket_status
+from apps.tickets.services import add_ticket_comment, change_ticket_status, commandant_manages_ticket
 from apps.users.services import is_commandant
 
 
@@ -243,3 +243,21 @@ class TicketAdmin(admin.ModelAdmin):
             action="reject_ticket",
             title="Отклонить заявки",
         )
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        if not is_commandant(request.user):
+            return queryset.none()
+
+        return queryset.filter(
+            residency__bed__room__floor__building__commandant_id=request.user.pk,
+        )
+
+    def has_view_permission(self, request, obj=None):
+        if obj is None:
+            return is_commandant(request.user)
+        
+        return commandant_manages_ticket(request.user, obj)
+
+    def has_change_permission(self, request, obj=None):
+        return self.has_view_permission(request, obj)

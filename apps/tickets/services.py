@@ -54,11 +54,12 @@ def create_ticket(
 
 @transaction.atomic
 def add_ticket_comment(*, ticket_id: int, actor: User, text: str) -> TicketComment:
-    if not is_student(actor) and not is_commandant(actor):
-        raise PermissionDenied("Комментарии доступны студенту и коменданту.")
     ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
-    if is_student(actor) and ticket.author_id != actor.pk:
-        raise PermissionDenied("Нельзя комментировать чужую заявку.")
+    if is_student(actor):
+        if ticket.authro_id != actor.pk or ticket.status in CLOSED_STATUSES:
+            raise PermissionDenied("You can't comment on this ticket")
+    elif not commandant_manages_ticket(actor, ticket):
+        raise PermissionDenied("You can't comment on this ticket")
     return TicketComment.objects.create(ticket=ticket, author=actor, text=text)
 
 
@@ -92,3 +93,83 @@ def get_tickets_for_student(student_id: int) -> QuerySet[Ticket]:
         "residency__bed__room__floor__building",
         "assigned_to",
     )
+
+def tickets_visible_to(actor):
+    tickets = Ticket.objects.select_related(
+        "author", 
+        "assigned_to",
+        "residency__bed__room__floor__building",
+    )
+
+    if is_student(actor):
+        return tickets.filter(author_id=actor.pk)
+
+    if is_commandant(actor):
+        return tickets.filter(residency__bed__room__floor__building__commandant__id=actor.pk)
+
+    return tickets.none()
+
+def commandant_manages_ticket(actor, ticket):
+    return(is_commandant(actor) and ticket.residency.bed.floor.building.commandant_id == actor.pk)
+
+@transaction.atomic
+def update_ticket_content(*, ticket_id, actor, changes):
+    ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
+
+    if not is_student(actor) or ticket.author_id != actor.pk:
+        raise PermissionDenied("You can edit only your own tickets")
+
+    if ticket.status in CLOSED_STATUSES:
+        raise PermissionDenied("Closed tickets can't be edited")
+
+    if "description" in changes:
+        ticket.description = changes["description"]
+
+    if "photo" in changes:
+        ticket.photo = changes["photo"]
+
+    ticket.save(update_fields=["description", "photo", "updated_at"])
+    return ticket
+
+def _lock_own_open_comment(*, ticket_id, comment_id, actor):
+    ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
+    comment = Ticket.objects.select_for_update().get(
+        pk=comment_id,
+        ticket_id=ticket.pk,
+    )
+
+    if comment.author_id != actor.pk or ticket.status in CLOSED_STATUSES:
+        raise PermissionDenied("You can't modify this comment")
+
+    participant = (
+        is_student(actor) and ticket.author_id == actor.pk
+    ) or commandant_manages_ticket(actor, ticket)
+
+    if not participant:
+        raise PermissionDenied("You can't modify this comment")
+
+    return comment
+
+@transaction.atomic
+def update_ticket_comment(*, ticket_id, comment_id, actor, text):
+    comment = _lock_own_open_comment(
+        ticket_id = ticket_id,
+        comment_id = comment_id,
+        actor = actor,
+    )
+
+    comment.text = text
+
+    comment.save(update_fields=["text", "updated_at"])
+    return comment
+
+@transaction.atomic
+def delete_ticket_comment(*, ticket_id, comment_id, actor):
+    comment = _lock_own_open_comment(
+        ticket_id = ticket_id,
+        comment_id = comment_id,
+        actor = actor,
+    )
+
+    comment.delete()
+

@@ -6,7 +6,7 @@ from django.db.models import QuerySet
 from django.http import HttpRequest
 
 from apps.residency.constants import ApplicationStatus, ResidencyStatus
-from apps.residency.models import ApplicationStatusLog, HousingApplication, ResidencyConfig
+from apps.residency.models import ApplicationStatusLog, HousingApplication, Residency
 
 class ApplicationStatusLogInline(admin.TabularInline):
     model = ApplicationStatusLog
