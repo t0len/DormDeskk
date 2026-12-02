@@ -1,0 +1,237 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: dormdesk\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A student profile belongs only to a user with the student role"
+msgstr "A student profile belongs only to a user with the student role"
+
+msgid "A student profile has not been created yet"
+msgstr "A student profile has not been created yet"
+
+msgid "A student profile has not been created yet. A commandant adds it in the admin"
+msgstr "A student profile has not been created yet. A commandant adds it in the admin"
+
+msgid "A superuser must have is_staff=True."
+msgstr "A superuser must have is_staff=True."
+
+msgid "A superuser must have is_superuser=True."
+msgstr "A superuser must have is_superuser=True."
+
+msgid "a user with this email already exists."
+msgstr "a user with this email already exists."
+
+msgid "An email is required."
+msgstr "An email is required."
+
+msgid "Authentication is required for this limit"
+msgstr "Authentication is required for this limit"
+
+msgid "Commandant"
+msgstr "Commandant"
+
+msgid "Course"
+msgstr "Course"
+
+msgid "Course must be from %(min_course)s to %(max_course)s."
+msgstr "Course must be from %(min_course)s to %(max_course)s."
+
+msgid "Dates"
+msgstr "Dates"
+
+msgid "Deactivate selected users"
+msgstr "Deactivate selected users"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "English"
+msgstr "English"
+
+msgid "Faculty"
+msgstr "Faculty"
+
+msgid "First_name"
+msgstr "First_name"
+
+msgid "Group"
+msgstr "Group"
+
+msgid "If the account exists, a code was sent."
+msgstr "If the account exists, a code was sent."
+
+msgid "Invalid email or password"
+msgstr "Invalid email or password"
+
+msgid "Kazakh"
+msgstr "Kazakh"
+
+msgid "Last name"
+msgstr "Last name"
+
+msgid "Only a commandant can deactivate a user"
+msgstr "Only a commandant can deactivate a user"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Password changed"
+msgstr "Password changed"
+
+msgid "Permissions"
+msgstr "Permissions"
+
+msgid "Personal data"
+msgstr "Personal data"
+
+msgid "Phone"
+msgstr "Phone"
+
+msgid "Profile updated"
+msgstr "Profile updated"
+
+msgid "Registration was successful"
+msgstr "Registration was successful"
+
+msgid "Remove the student profile before changing the role"
+msgstr "Remove the student profile before changing the role"
+
+msgid "Repeat password"
+msgstr "Repeat password"
+
+msgid "Russian"
+msgstr "Russian"
+
+msgid "Security"
+msgstr "Security"
+
+msgid "Student"
+msgstr "Student"
+
+msgid "Student number"
+msgstr "Student number"
+
+msgid "Student without a profile"
+msgstr "Student without a profile"
+
+msgid "The Authorization header must be Bearer <token>."
+msgstr "The Authorization header must be Bearer <token>."
+
+
+msgid "The cache is unavailable"
+msgstr "The cache is unavailable"
+
+msgid "The code is invalid or expired"
+msgstr "The code is invalid or expired"
+
+msgid "The password for %(email)s was changed"
+msgstr "The password for %(email)s was changed"
+
+msgid "The password is stored as a hash. Change it with a separate form."
+msgstr "The password is stored as a hash. Change it with a separate form."
+
+
+msgid "The passwords do not match"
+msgstr "The passwords do not match"
+
+msgid "The token is invalid or expired"
+msgstr "The token is invalid or expired"
+
+msgid "These students have no profile:\n%(students)s"
+msgstr "These students have no profile:\n%(students)s"
+
+msgid "This student has an active residency"
+msgstr "This student has an active residency"
+
+msgid "This student number is already registered."
+msgstr "This student number is already registered."
+
+msgid "This user is already inactive"
+msgstr "This user is already inactive"
+
+msgid "Users"
+msgstr "Too many requests"
+
+msgid "Users"
+msgstr "Users"
+
+msgid "You cannot deactivate your own account."
+msgstr "You cannot deactivate your own account."
+
+msgid "Your DormDesk code"
+msgstr "Your DormDesk code"
+
+msgid "Your DormDesk password was changed"
+msgstr "Your DormDesk password was changed"
+
+msgid "Your one-time code is %(code)s"
+msgstr "Your one-time code is %(code)s"
+
+msgid "active"
+msgstr "active"
+
+msgid "course"
+msgstr "course"
+
+msgid "email"
+msgstr "email"
+
+msgid "faculty"
+msgstr "faculty"
+
+msgid "first_name"
+msgstr "first_name"
+
+msgid "group"
+msgstr "group"
+
+msgid "last name"
+msgstr "last name"
+
+msgid "phone"
+msgstr "phone"
+
+msgid "preferred language"
+msgstr "preferred language"
+
+msgid "role"
+msgstr "role"
+
+msgid "staff access"
+msgstr "staff access"
+
+msgid "student number"
+msgstr "student number"
+
+msgid "student profile"
+msgstr "student profile"
+
+msgid "student profiles"
+msgstr "student profiles"
+
+msgid "user"
+msgstr "user"
+
+msgid "Users"
+msgstr "users"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
