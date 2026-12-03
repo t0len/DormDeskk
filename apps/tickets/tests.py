@@ -59,14 +59,12 @@ class TicketAPITests(APITestCase):
                 gender=RoomGender.MALE,
             )
             bed = Bed.objects.create(room=room, number=1)
-            residency = Residency(
+            residency = Residency.objects.create(
                 student=student,
                 bed=bed,
                 start_date=today - timedelta(days=1),
                 planned_end_date=today + timedelta(days=10),
             )
-            # Tickets use existing residencies. The Residency clean() calls bed.status.
-            Residency.objects.bulk_create([residency])
 
             Ticket.objects.create(
                 author=student,

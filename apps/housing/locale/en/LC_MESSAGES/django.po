@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DormDesk\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 20:11+0500\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: .\apps\housing\constants.py:7
+msgid "Двухместная"
+msgstr "Double"
+
+#: .\apps\housing\constants.py:8
+msgid "Трёхместная"
+msgstr "Triple"
+
+#: .\apps\housing\constants.py:9
+msgid "Четырёхместная"
+msgstr "Quadruple"
+
+#: .\apps\housing\constants.py:13
+msgid "В порядке"
+msgstr "Available"
+
+#: .\apps\housing\constants.py:14
+msgid "Снято с эксплуатации"
+msgstr "Out of service"
+
+#: .\apps\housing\constants.py:18
+msgid "Мужская"
+msgstr "Male"
+
+#: .\apps\housing\constants.py:19
+msgid "Женская"
+msgstr "Female"
+
+#: .\apps\housing\models.py:11
+msgid "Название"
+msgstr "Name"
+
+#: .\apps\housing\models.py:12
+msgid "Адрес"
+msgstr "Address"
+
+#: .\apps\housing\models.py:13
+msgid "Описание"
+msgstr "Description"
+
+#: .\apps\housing\models.py:14
+msgid "Активен"
+msgstr "Active"
+
+#: .\apps\housing\models.py:21
+msgid "Комендант"
+msgstr "Dormitory manager"
+
+#: .\apps\housing\models.py:27
+msgid "Охрана"
+msgstr "Security"
+
+#: .\apps\housing\models.py:31 .\apps\housing\models.py:43
+msgid "Корпус"
+msgstr "Building"
+
+#: .\apps\housing\models.py:32
+msgid "Корпуса"
+msgstr "Buildings"
+
+#: .\apps\housing\models.py:45
+msgid "Номер этажа"
+msgstr "Floor number"
+
+#: .\apps\housing\models.py:48 .\apps\housing\models.py:58
+#: .\apps\housing\models.py:66 .\apps\housing\models.py:93
+msgid "Этаж"
+msgstr "Floor"
+
+#: .\apps\housing\models.py:49
+msgid "Этажи"
+msgstr "Floors"
+
+#: .\apps\housing\models.py:68
+msgid "Номер комнаты"
+msgstr "Room number"
+
+#: .\apps\housing\models.py:70
+msgid "Тип комнаты"
+msgstr "Room type"
+
+#: .\apps\housing\models.py:76
+msgid "Для кого"
+msgstr "Gender"
+
+#: .\apps\housing\models.py:82 .\apps\housing\models.py:94
+#: .\apps\housing\models.py:103
+msgid "Комната"
+msgstr "Room"
+
+#: .\apps\housing\models.py:83
+msgid "Комнаты"
+msgstr "Rooms"
+
+#: .\apps\housing\models.py:105
+msgid "Номер места"
+msgstr "Bed number"
+
+#: .\apps\housing\models.py:107
+msgid "Состояние"
+msgstr "Status"
+
+#: .\apps\housing\models.py:114 .\apps\housing\models.py:124
+msgid "Место"
+msgstr "Bed"
+
+#: .\apps\housing\models.py:115
+msgid "Места"
+msgstr "Beds"
+
+#: .\apps\housing\serializers.py:20
+msgid "You must be a commandant to create or update a building."
+msgstr "You must be a commandant to create or update a building."
+
+#: .\apps\housing\serializers.py:26
+msgid "The commandant must have the role of COMMANDANT."
+msgstr "The commandant must have the role of COMMANDANT."
+
+#: .\apps\housing\serializers.py:33
+msgid "All security users must have the role of SECURITY."
+msgstr "All security users must have the role of SECURITY."
+
+#: .\apps\housing\serializers.py:49 .\apps\housing\serializers.py:64
+#: .\apps\housing\serializers.py:79
+msgid "You are not the commandant of this building."
+msgstr "You are not the commandant of this building."
+
+msgid "Building has associated rooms or residencies. It has been deactivated instead of deleted."
+msgstr "Building has associated rooms or residencies. It has been deactivated instead of deleted."
+
+msgid "Object has associated residencies and cannot be deleted."
+msgstr "Object has associated residencies and cannot be deleted."
+
+msgid "Bed is occupied"
+msgstr "Bed is occupied"
+
+msgid "Bed has been taken out of service."
+msgstr "Bed has been taken out of service."
+
+msgid "Bed has been restored."
+msgstr "Bed has been restored."
+
+msgid "Bed not found"
+msgstr "Bed not found"
+
+msgid "Not active Residency"
+msgstr "No active residency"
+
+msgid "Commandant email not found"
+msgstr "Commandant email not found"
+
+msgid "Commandant notified"
+msgstr "Commandant notified"
+
+msgid "DormDesk: Bed taken out of service"
+msgstr "DormDesk: Bed taken out of service"
+
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Bed #%(bed_number)s in room #%(room_number)s of building %(building_name)s has been taken out of service.\n"
+"However, an active residency is still assigned to this bed."
+msgstr ""
+"Hello, %(name)s!\n"
+"\n"
+"Bed #%(bed_number)s in room #%(room_number)s of building %(building_name)s has been taken out of service.\n"
+"However, an active residency is still assigned to this bed."
+
+msgid "DormDesk: Occupied bed out of service"
+msgstr "DormDesk: Occupied bed out of service"
+
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Bed #%(bed_number)s in room %(room_number)s of building %(building_name)s is still occupied, although it has been taken out of service.\n"
+"Please resolve this situation."
+msgstr ""
+"Hello, %(name)s!\n"
+"\n"
+"Bed #%(bed_number)s in room %(room_number)s of building %(building_name)s is still occupied, although it has been taken out of service.\n"
+"Please resolve this situation."

@@ -48,3 +48,6 @@ def profile_reminder_key(user_id: int) -> str:
     Generate a Redis key for storing profile reminder data for a specific user.
     """
     return build_key(PROFILE_REMINDER_KEY_PREFIX, user_id)
+
+
+

@@ -7,6 +7,7 @@ from django.http import HttpRequest
 
 from apps.residency.constants import ApplicationStatus, ResidencyStatus
 from apps.residency.models import ApplicationStatusLog, HousingApplication, Residency
+from apps.residency.apps import ResidencyConfig
 
 class ApplicationStatusLogInline(admin.TabularInline):
     model = ApplicationStatusLog

@@ -41,12 +41,12 @@ def rate_limit(
         per: RateLimitPeriodName,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """
-    limit how often a view may be called for a user, an IP, or either
+    limit how often a view may be called for a user, an IP, or either 
     """
     if scope not in RATE_LIMIT_SCOPES:
         allowed = ", ".join(sorted(RATE_LIMIT_SCOPES))
         raise ValueError(f"scope must be one of: {allowed}")
-
+    
     if per not in RATE_LIMIT_PERIODS:
         allowed = ", ".join(sorted(RATE_LIMIT_PERIODS))
         raise ValueError(f"per must be one of: {allowed}")
@@ -106,7 +106,7 @@ def _identity(request: HttpRequest, scope: str) -> str | None:
     if scope == RATE_LIMIT_SCOPE_USER_OR_IP:
         if authenticated:
             return str(user.pk)
-
+        
         return _client_ip(request)
     return None
 

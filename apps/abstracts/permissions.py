@@ -22,7 +22,7 @@ class ManagedBuildingPermission(RolePermission):
 
             def get_building(self, obj):
                 return obj
-    
+
     """
 
     role_checks = (is_commandant, )
