@@ -122,10 +122,14 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_BROKER_URL = CELERY_BROKER_URL
 CELERY_RESULT_BACKEND = CELERY_RESULT_BACKEND
 CELERY_BEAT_SCHEDULE = {
-    "alert-out-of-service-beds-still-occupied":{
+    "alert-out-of-service-beds-still-occupied": {
         "task": "apps.housing.tasks.alert_out_of_service_beds_still_occupied",
-        "schedule": crontab(hour=9, minute = 0)
-    }
+        "schedule": crontab(hour=9, minute=0),
+    },
+    "residency-flag-overdue-residencies": {
+        "task": "apps.residency.tasks.flag_overdue_residencies",
+        "schedule": 86400.0,
+    },
 }
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"

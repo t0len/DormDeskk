@@ -1,0 +1,287 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DormDesk Residency\n"
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: business.py:110 models.py:85
+msgid "A rejection reason is required."
+msgstr "Укажите причину отказа по заявке."
+
+#: business.py:34 business.py:43
+msgid "Access denied."
+msgstr "Доступ запрещён."
+
+#: constants.py:13
+msgid "Active"
+msgstr "Активно (заселен)"
+
+#: models.py:119
+msgid "Actual end date"
+msgstr "Фактическая дата выезда"
+
+#: models.py:112 models.py:201
+msgid "Application"
+msgstr "Заявка"
+
+#: models.py:216
+msgid "Application status log"
+msgstr "Лог статуса заявки"
+
+#: models.py:217
+msgid "Application status logs"
+msgstr "Логи статусов заявок"
+
+#: serializers.py:48
+msgid "Applications can only be submitted to active buildings."
+msgstr "Заявки можно подавать только в действующие корпуса."
+
+#: admin.py:30
+msgid "Approve selected applications"
+msgstr "Одобрить выбранные заявки"
+
+#: constants.py:7
+msgid "Approved"
+msgstr "Одобрена"
+
+#: models.py:104
+msgid "Bed"
+msgstr "Место"
+
+#: constants.py:9
+msgid "Cancelled by student"
+msgstr "Отменена студентом"
+
+#: models.py:212
+msgid "Changed by"
+msgstr "Кто изменил"
+
+#: models.py:37
+msgid "Comment"
+msgstr "Комментарий"
+
+#: tasks.py:78
+msgid "Dormitory residency completed"
+msgstr "Проживание в общежитии завершено"
+
+#: constants.py:18
+msgid "Double room"
+msgstr "Двухместная"
+
+#: constants.py:14
+msgid "Ended"
+msgstr "Выселен"
+
+#: models.py:63
+msgid "Housing application"
+msgstr "Заявка на заселение"
+
+#: tasks.py:31
+msgid "Housing application approved"
+msgstr "Заявка на заселение одобрена"
+
+#: tasks.py:39
+msgid "Housing application rejected"
+msgstr "Заявка на заселение отклонена"
+
+#: models.py:64
+msgid "Housing applications"
+msgstr "Заявки на заселение"
+
+#: business.py:186
+msgid "Invalid residency date range."
+msgstr "Некорректный период проживания."
+
+#: admin.py:76
+msgid "Move out selected students"
+msgstr "Выселить выбранных студентов (завершить заселение)"
+
+#: models.py:207
+msgid "New status"
+msgstr "Новый статус"
+
+#: api_views.py:293
+msgid "No active residency found."
+msgstr "Активное заселение не найдено."
+
+#: models.py:204
+msgid "Old status"
+msgstr "Старый статус"
+
+#: business.py:221
+msgid "Only active residencies can be ended."
+msgstr "Завершить можно только активное заселение."
+
+#: business.py:147
+msgid "Only approved applications can receive a bed."
+msgstr "Место назначается только по одобренной заявке."
+
+#: views.py:46
+msgid "Only pending applications can be cancelled."
+msgstr "Можно отменить только заявку в статусе 'На рассмотрении'."
+
+#: business.py:25
+msgid "Only pending applications can be processed."
+msgstr "Можно обработать только заявки на рассмотрении."
+
+#: serializers.py:76
+msgid "Only pending applications can be updated."
+msgstr "Можно изменять только заявки на рассмотрении."
+
+#: tasks.py:121
+msgid "Overdue dormitory residency"
+msgstr "Просроченное заселение"
+
+#: constants.py:6
+msgid "Pending"
+msgstr "На рассмотрении"
+
+#: models.py:116
+msgid "Planned end date"
+msgstr "Плановая дата выезда"
+
+#: models.py:30
+msgid "Preferred building"
+msgstr "Желаемый корпус"
+
+#: models.py:35
+msgid "Preferred room type"
+msgstr "Желаемый тип комнаты"
+
+#: constants.py:20
+msgid "Quad room"
+msgstr "Четырехместная"
+
+#: admin.py:47
+msgid "Reject selected applications"
+msgstr "Отклонить выбранные заявки"
+
+#: constants.py:8
+msgid "Rejected"
+msgstr "Отклонена"
+
+#: admin.py:55
+msgid "Rejected by the commandant through the admin panel."
+msgstr "Отклонено комендантом через панель управления."
+
+#: models.py:59
+msgid "Rejection reason"
+msgstr "Причина отказа"
+
+#: models.py:130
+msgid "Residencies"
+msgstr "Заселения"
+
+#: models.py:129
+msgid "Residency"
+msgstr "Заселение"
+
+#: models.py:125
+msgid "Residency status"
+msgstr "Статус заселения"
+
+#: models.py:55
+msgid "Review date"
+msgstr "Дата рассмотрения"
+
+#: models.py:50
+msgid "Reviewed by"
+msgstr "Кто рассмотрел"
+
+#: models.py:114
+msgid "Start date"
+msgstr "Дата начала"
+
+#: models.py:42
+msgid "Status"
+msgstr "Статус"
+
+#: models.py:24 models.py:98
+msgid "Student"
+msgstr "Студент"
+
+#: tasks.py:122
+msgid ""
+"Student %(student)s has an overdue residency in %(building)s. Planned end "
+"date: %(date)s."
+msgstr ""
+"У студента %(student)s истёк срок проживания в %(building)s. Плановая дата "
+"выезда: %(date)s."
+
+#: business.py:226
+msgid "The actual end date cannot be before the start date."
+msgstr "Фактическая дата выезда не может быть раньше даты начала."
+
+#: models.py:186
+msgid "The actual end date is required when moving out."
+msgstr "При выселении необходимо указать фактическую дату выезда."
+
+#: models.py:179
+msgid "The bed has an overlapping active residency."
+msgstr "На это место уже есть активное пересекающееся по датам заселение."
+
+#: business.py:171
+msgid "The bed must belong to the requested building."
+msgstr "Место должно находиться в выбранном корпусе."
+
+#: business.py:175
+msgid "The building is not active."
+msgstr "Корпус не действует."
+
+#: business.py:234
+msgid "The move-out date cannot be in the future."
+msgstr "Дата выезда не может быть в будущем."
+
+#: models.py:147 serializers.py:135
+msgid "The planned end date must be after the start date."
+msgstr "Плановая дата выезда должна быть позже даты начала."
+
+#: business.py:182
+msgid "The room type does not match the application."
+msgstr "Тип комнаты не соответствует заявке."
+
+#: business.py:193
+msgid "The selected bed already has an active residency."
+msgstr "На выбранном месте уже есть активное заселение."
+
+#: business.py:163
+msgid "The selected bed does not exist."
+msgstr "Выбранное место не существует."
+
+#: business.py:178 models.py:165
+msgid "The selected bed is unavailable."
+msgstr "Нельзя заселить на место, снятое с эксплуатации."
+
+#: business.py:158 models.py:157
+msgid "The student already has an active residency."
+msgstr "У этого студента уже есть активное заселение."
+
+#: business.py:152
+msgid "This application already has a residency."
+msgstr "По этой заявке уже есть заселение."
+
+#: constants.py:19
+msgid "Triple room"
+msgstr "Трехместная"
+
+#: models.py:78 serializers.py:60
+msgid "You already have a pending housing application."
+msgstr "У вас уже есть активная заявка на рассмотрении."
+
+#: views.py:44
+msgid "You cannot cancel another student's application."
+msgstr "Чужую заявку отменить нельзя."
+
+#: tasks.py:79
+msgid "Your dormitory residency ended on %(date)s."
+msgstr "Ваше проживание в общежитии завершено %(date)s."
+
+#: tasks.py:32
+msgid "Your housing application for %(building)s has been approved."
+msgstr "Ваша заявка на заселение в %(building)s одобрена."
+
+#: tasks.py:40
+msgid "Your housing application has been rejected. Reason: %(reason)s"
+msgstr "Ваша заявка отклонена. Причина: %(reason)s"
