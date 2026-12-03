@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Новая заявка на ремонт — DormDesk{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "New repair ticket" %} — DormDesk{% endblock %}
 {% block content %}
 <section class="card">
-    <h1>Новая заявка на ремонт</h1>
+    <h1>{% translate "New repair ticket" %}</h1>
     {% if form %}
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Отправить заявку</button>
+        <button type="submit">{% translate "Submit ticket" %}</button>
     </form>
     {% else %}
-    <p>Подать заявку на ремонт можно только после заселения.</p>
+    <p>{% translate "You can submit a repair ticket only after moving in." %}</p>
     {% endif %}
-    <p><a href="{% url 'tickets:list' %}">К моим заявкам</a></p>
+    <p><a href="{% url 'tickets:list' %}">{% translate "Back to my tickets" %}</a></p>
 </section>
 {% endblock %}

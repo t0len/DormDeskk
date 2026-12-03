@@ -1,0 +1,412 @@
+# DormDesk Tickets translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: DormDesk Tickets\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 21:01+0500\n"
+"PO-Revision-Date: 2026-12-03 21:00+0500\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#: admin.py:23
+msgid "New staff comment"
+msgstr "Новый служебный комментарий"
+
+#: admin.py:27
+msgid "The current commandant will be listed as the author."
+msgstr "Автором будет указан текущий комендант."
+
+#: admin.py:49 services.py:121
+msgid "Select an active user."
+msgstr "Выберите активного пользователя."
+
+#: admin.py:171
+#, python-format
+msgid "Ticket #%(id)s: %(errors)s"
+msgstr "Заявка №%(id)s: %(errors)s"
+
+#: admin.py:180
+#, python-format
+msgid "Tickets updated: %(count)s."
+msgstr "Обновлено заявок: %(count)s."
+
+#: admin.py:213
+msgid "Take into work"
+msgstr "Взять в работу"
+
+#: admin.py:221
+msgid "Complete with a comment"
+msgstr "Завершить с комментарием"
+
+#: admin.py:232
+msgid "Complete tickets"
+msgstr "Завершить заявки"
+
+#: admin.py:235
+msgid "Reject with a reason"
+msgstr "Отклонить с указанием причины"
+
+#: admin.py:246
+msgid "Reject tickets"
+msgstr "Отклонить заявки"
+
+#: apps.py:8
+msgid "Repairs"
+msgstr "Ремонт"
+
+#: constants.py:10
+msgid "Plumbing"
+msgstr "Сантехника"
+
+#: constants.py:11
+msgid "Electrical"
+msgstr "Электрика"
+
+#: constants.py:12
+msgid "Furniture"
+msgstr "Мебель"
+
+#: constants.py:13
+msgid "Internet"
+msgstr "Интернет"
+
+#: constants.py:14
+msgid "Other"
+msgstr "Другое"
+
+#: constants.py:18
+msgid "Low"
+msgstr "Низкий"
+
+#: constants.py:19
+msgid "Medium"
+msgstr "Средний"
+
+#: constants.py:20
+msgid "High"
+msgstr "Высокий"
+
+#: constants.py:24
+msgid "New"
+msgstr "Новая"
+
+#: constants.py:25
+msgid "In progress"
+msgstr "В работе"
+
+#: constants.py:26
+msgid "Completed"
+msgstr "Завершена"
+
+#: constants.py:27
+msgid "Rejected"
+msgstr "Отклонена"
+
+#: forms.py:24
+msgid "Comment"
+msgstr "Комментарий"
+
+#: forms.py:28
+msgid "Enter a comment to close or reject the ticket."
+msgstr "Введите комментарий, чтобы закрыть или отклонить заявку."
+
+#: models.py:31
+msgid "residency"
+msgstr "заселение"
+
+#: models.py:37 models.py:142
+msgid "author"
+msgstr "автор"
+
+#: models.py:40
+msgid "category"
+msgstr "категория"
+
+#: models.py:44
+msgid "title"
+msgstr "заголовок"
+
+#: models.py:45
+msgid "description"
+msgstr "описание"
+
+#: models.py:46
+msgid "photo"
+msgstr "фотография"
+
+#: models.py:48
+msgid "priority"
+msgstr "приоритет"
+
+#: models.py:54
+msgid "status"
+msgstr "статус"
+
+#: models.py:63
+msgid "assignee"
+msgstr "исполнитель"
+
+#: models.py:67
+msgid "closure date"
+msgstr "дата закрытия"
+
+#: models.py:68
+msgid "escalation time"
+msgstr "время повышения приоритета"
+
+#: models.py:71
+msgid "repair ticket"
+msgstr "заявка на ремонт"
+
+#: models.py:72
+msgid "repair tickets"
+msgstr "заявки на ремонт"
+
+#: models.py:84
+msgid "Enter a title."
+msgstr "Укажите заголовок."
+
+#: models.py:86
+msgid "Enter a description."
+msgstr "Укажите описание."
+
+#: models.py:90
+msgid "Only a student can be the ticket author."
+msgstr "Автором заявки может быть только студент."
+
+#: models.py:94
+msgid "The residency must belong to the ticket author."
+msgstr "Заселение должно принадлежать автору заявки."
+
+#: models.py:103 services.py:47
+msgid "An active residency is required."
+msgstr "Нужно действующее заселение."
+
+#: models.py:105
+msgid "The selected author or residency does not exist."
+msgstr "Выбранный автор или заселение не существует."
+
+#: models.py:108
+msgid "A new ticket must have status New."
+msgstr "Новая заявка должна иметь статус «Новая»."
+
+#: models.py:114
+msgid "The author and residency cannot be changed."
+msgstr "Нельзя изменить автора или заселение."
+
+#: models.py:118 services.py:87
+msgid "This status transition is not allowed."
+msgstr "Такой переход статуса запрещён."
+
+#: models.py:120
+msgid "A closed ticket must have a closure date."
+msgstr "У закрытой заявки должна быть дата закрытия."
+
+#: models.py:122
+msgid "An open ticket cannot have a closure date."
+msgstr "У открытой заявки не может быть даты закрытия."
+
+#: models.py:136
+msgid "ticket"
+msgstr "заявка"
+
+#: models.py:145
+msgid "text"
+msgstr "текст"
+
+#: models.py:151
+msgid "ticket comment"
+msgstr "комментарий к заявке"
+
+#: models.py:152
+msgid "ticket comments"
+msgstr "комментарии к заявкам"
+
+#: models.py:156
+#, python-format
+msgid "Comment on ticket #%(id)s: %(text)s"
+msgstr "Комментарий к заявке №%(id)s: %(text)s"
+
+#: models.py:165
+msgid "A comment cannot be empty."
+msgstr "Комментарий не может быть пустым."
+
+#: models.py:170
+msgid "You cannot comment on another student's ticket."
+msgstr "Нельзя комментировать заявку другого студента."
+
+#: models.py:172
+msgid "You cannot comment on a closed ticket."
+msgstr "Нельзя комментировать закрытую заявку."
+
+#: models.py:174
+msgid "Only students and commandants can comment."
+msgstr "Комментировать могут только студенты и коменданты."
+
+#: models.py:176
+msgid "The author or ticket does not exist."
+msgstr "Автор или заявка не существует."
+
+#: services.py:44
+msgid "Only a student can create a ticket."
+msgstr "Подать заявку может только студент."
+
+#: services.py:67 services.py:69
+msgid "You cannot comment on this ticket."
+msgstr "Вы не можете комментировать эту заявку."
+
+#: services.py:84
+msgid "Only the building commandant can change this ticket."
+msgstr "Изменить эту заявку может только комендант корпуса."
+
+#: services.py:92
+msgid "A comment is required to close or reject a ticket."
+msgstr "Для закрытия или отклонения заявки нужен комментарий."
+
+#: services.py:118
+msgid "Only the building commandant can assign this ticket."
+msgstr "Назначить исполнителя может только комендант корпуса."
+
+#: services.py:163
+msgid "You can edit only your own tickets."
+msgstr "Вы можете редактировать только свои заявки."
+
+#: services.py:166
+msgid "Closed tickets cannot be edited."
+msgstr "Закрытые заявки нельзя редактировать."
+
+#: services.py:186 services.py:193
+msgid "You cannot modify this comment."
+msgstr "Этот комментарий нельзя изменить."
+
+#: tasks.py:31
+msgid "Ticket escalated"
+msgstr "Приоритет заявки повышен"
+
+#: tasks.py:31 templates/tickets/create.html:3 templates/tickets/create.html:6
+msgid "New repair ticket"
+msgstr "Новая заявка на ремонт"
+
+#: tasks.py:32
+#, python-format
+msgid "Ticket #%(id)s: %(title)s"
+msgstr "Заявка №%(id)s: %(title)s"
+
+#: tasks.py:55
+#, python-format
+msgid "Ticket #%(id)s changed to %(status)s."
+msgstr "Статус заявки №%(id)s изменён на «%(status)s»."
+
+#: tasks.py:61
+msgid "Repair ticket status changed"
+msgstr "Статус заявки на ремонт изменился"
+
+#: templates/admin/tickets/status_action.html:4
+msgid "Selected tickets:"
+msgstr "Выбранные заявки:"
+
+#: templates/admin/tickets/status_action.html:15
+msgid "Confirm"
+msgstr "Подтвердить"
+
+#: templates/admin/tickets/status_action.html:16
+msgid "Cancel"
+msgstr "Отмена"
+
+#: templates/tickets/create.html:11
+msgid "Submit ticket"
+msgstr "Отправить заявку"
+
+#: templates/tickets/create.html:14
+msgid "You can submit a repair ticket only after moving in."
+msgstr "Подать заявку на ремонт можно только после заселения."
+
+#: templates/tickets/create.html:16
+msgid "Back to my tickets"
+msgstr "К моим заявкам"
+
+#: templates/tickets/detail.html:3
+#, python-format
+msgid "Ticket #%(ticket_id)s"
+msgstr "Заявка №%(ticket_id)s"
+
+#: templates/tickets/detail.html:6
+msgid "All my tickets"
+msgstr "Все мои заявки"
+
+#: templates/tickets/detail.html:8 templates/tickets/list.html:14
+msgid "Priority:"
+msgstr "Приоритет:"
+
+#: templates/tickets/detail.html:9
+#, python-format
+msgid "Room %(room_number)s"
+msgstr "Комната %(room_number)s"
+
+#: templates/tickets/detail.html:12
+msgid "Open photo"
+msgstr "Открыть фото"
+
+#: templates/tickets/detail.html:13
+msgid "Ticket photo"
+msgstr "Фото к заявке"
+
+#: templates/tickets/detail.html:15
+msgid "Assignee:"
+msgstr "Исполнитель:"
+
+#: templates/tickets/detail.html:16
+msgid "Created:"
+msgstr "Создана:"
+
+#: templates/tickets/detail.html:16
+msgid "Closed:"
+msgstr "Закрыта:"
+
+#: templates/tickets/detail.html:18
+msgid "Comments"
+msgstr "Комментарии"
+
+#: templates/tickets/detail.html:26
+msgid "No comments yet."
+msgstr "Комментариев пока нет."
+
+#: templates/tickets/detail.html:30
+msgid "Add a comment"
+msgstr "Добавить комментарий"
+
+#: templates/tickets/detail.html:34
+msgid "Send"
+msgstr "Отправить"
+
+#: templates/tickets/detail.html:38
+msgid "This ticket is closed. New comments are unavailable."
+msgstr "Заявка закрыта. Добавить комментарий нельзя."
+
+#: templates/tickets/list.html:3 templates/tickets/list.html:5
+msgid "My repair tickets"
+msgstr "Мои заявки на ремонт"
+
+#: templates/tickets/list.html:7
+msgid "Create a ticket"
+msgstr "Создать заявку"
+
+#: templates/tickets/list.html:9
+msgid ""
+"You can submit a repair ticket after moving in. Your ticket history appears "
+"here."
+msgstr ""
+"Подать заявку на ремонт можно после заселения. Здесь сохраняется история "
+"ваших заявок."
+
+#: templates/tickets/list.html:18
+msgid "No repair tickets yet."
+msgstr "Заявок на ремонт пока нет."
+
+#: views.py:24
+msgid "This section is for students only."
+msgstr "Этот раздел доступен только студентам."

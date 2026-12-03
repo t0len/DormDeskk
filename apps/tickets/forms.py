@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from apps.tickets.constants import TICKET_COMMENT_MAXIMUM_LENGTH
 from apps.tickets.models import Ticket, TicketComment
@@ -20,8 +21,9 @@ class TicketCommentForm(forms.ModelForm):
 
 class TicketStatusForm(forms.Form):
     comment = forms.CharField(
-        label="Комментарий",
+        label=_("Comment"),
         widget=forms.Textarea(attrs={"rows": 4}),
         strip=True,
         max_length=TICKET_COMMENT_MAXIMUM_LENGTH,
+        help_text=_("Enter a comment to close or reject the ticket."),
     )
