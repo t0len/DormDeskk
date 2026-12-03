@@ -1,7 +1,11 @@
 from __future__ import annotations
+
 from typing import Any
+
 from django import forms
+
 from apps.residency.models import HousingApplication
+
 
 class HousingApplicationForm(forms.ModelForm):
     class Meta:
@@ -15,4 +19,6 @@ class HousingApplicationForm(forms.ModelForm):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.fields["preferred_building"].queryset = self.fields["preferred_building"].queryset.filter(is_active=True)
+        self.fields["preferred_building"].queryset = self.fields[
+            "preferred_building"
+        ].queryset.filter(is_active=True)

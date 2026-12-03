@@ -536,5 +536,3 @@ class ResidencyAPITests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 429)
-
-
