@@ -7,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.housing.constants import BedState
 from apps.housing.models import Bed
+from apps.housing.tasks import rebuild_building_occupancy
 from apps.residency.constants import ApplicationStatus, ResidencyStatus
 from apps.residency.models import (
     ApplicationStatusLog,
@@ -205,12 +206,21 @@ def assign_bed(
     residency.full_clean()
     residency.save()
 
+    transaction.on_commit(
+        partial(
+            rebuild_building_occupancy.delay,
+            building.pk,
+            ),
+        robust=True,
+    )
+
     return residency
 
 
 @transaction.atomic
 def move_out(residency, actor, actual_end_date):
     residency = Residency.objects.select_for_update().get(pk=residency.pk)
+    building_id = residency.bed.room.floor.building_id
 
     require_commandant(
         residency.bed.room.floor.building,
@@ -238,6 +248,14 @@ def move_out(residency, actor, actual_end_date):
     residency.actual_end_date = actual_end_date
     residency.full_clean()
     residency.save()
+
+    transaction.on_commit(
+        partial(
+            rebuild_building_occupancy.delay,
+            building_id,
+        ),
+        robust=True,
+    )
 
     transaction.on_commit(
         partial(

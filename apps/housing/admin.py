@@ -1,5 +1,11 @@
 from django.contrib import admin
+from django.db import transaction
 
+from apps.residency.constants import ResidencyStatus
+from apps.housing.tasks import (
+    rebuild_building_occupancy,
+    notify_commandant_bed_out_of_service,
+)
 from apps.housing.constants import BedState
 from apps.housing.models import Room, Bed, Building, Floor
 
@@ -47,10 +53,48 @@ class BedAdmin(admin.ModelAdmin):
 
     @admin.action(description="Снять места с эксплуатации")
     def make_out_of_service(self, request, queryset):
-        updated = queryset.update(state = BedState.OUT_OF_SERVICE)
-        self.message_user(request, f"Снято с эксплуатации мест:{updated}")
+        building_ids = set(
+            queryset.values_list("room__floor__building_id", flat=True)
+        )
 
-    @admin.action(description= "Вернуть выбранные в строй")
+        occupied_bed_ids = list(
+            queryset.filter(
+                residencies__status=ResidencyStatus.ACTIVE
+            ).values_list("id", flat=True).distinct()
+        )
+
+        updated = queryset.update(state=BedState.OUT_OF_SERVICE)
+
+        def run_tasks():
+            for building_id in building_ids:
+                rebuild_building_occupancy.delay(building_id)
+
+            for bed_id in occupied_bed_ids:
+                notify_commandant_bed_out_of_service.delay(bed_id)
+
+        transaction.on_commit(run_tasks, robust=True)
+
+        self.message_user(
+            request,
+            f"Снято с эксплуатации мест: {updated}"
+        )
+
+
+    @admin.action(description="Вернуть выбранные в строй")
     def make_normal(self, request, queryset):
-        updated = queryset.update(state = BedState.NORMAL)
-        self.message_user(request, f"Возварщено в строй: {updated}")
+        building_ids = set(
+            queryset.values_list("room__floor__building_id", flat=True)
+        )
+
+        updated = queryset.update(state=BedState.NORMAL)
+
+        def run_tasks():
+            for building_id in building_ids:
+                rebuild_building_occupancy.delay(building_id)
+
+        transaction.on_commit(run_tasks, robust=True)
+
+        self.message_user(
+            request,
+            f"Возвращено в строй: {updated}"
+        )

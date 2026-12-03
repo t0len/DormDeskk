@@ -106,6 +106,7 @@ class BuildingViewSet(HousingBaseViewSet):
             )
 
         building.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=["get"], url_path="occupancy")
     def occupancy(self, request, pk=None):
@@ -213,6 +214,7 @@ class BedViewSet(HousingBaseViewSet):
             bed.save(update_fields=["state"])
 
             rebuild_building_occupancy.delay(building_id)
+            notify_commandant_bed_out_of_service.delay(bed.id)
 
             return Response(
                 {"detail": _("Bed is occupied")},
@@ -250,8 +252,8 @@ class BedViewSet(HousingBaseViewSet):
             status = ResidencyStatus.ACTIVE,
             start_date__lte = selected_date,
         ).filter(
-            Q(actual_end_date__isnull = True)
-            | Q(actual_end_date__gt = selected_date)
+            Q(planned_end_date__gte=selected_date)
+            | Q(actual_end_date__gte=selected_date)
         ).values_list("bed_id", flat = True)
 
         beds = beds.exclude(

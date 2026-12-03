@@ -7,9 +7,6 @@ from django.views.generic import DetailView, ListView
 from apps.housing.models import Building, Room, Bed
 from apps.residency.services import bed_is_occupied
 
-def bed_is_occupied(bed: Bed, on_date:date):
-    return False
-
 class BuildingListView(ListView):
     model = Building 
     template_name = "housing/building_list.html"
@@ -28,7 +25,7 @@ class BuildingDetailView(DetailView):
         context = super().get_context_data(**kwargs)
 
         building = self.get_object()
-        context["floors"] = building.floors.prefetch_related("rooms__beds").all()
+        context["floors"] = building.floors.prefetch_related("room__beds").all()
         return context
 
 
