@@ -1,0 +1,182 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: dormdesk\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8-bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+msgid "Passes"
+msgstr "Пропуска"
+
+msgctxt "guest pass"
+msgid "Day"
+msgstr "Дневной"
+
+msgctxt "guest pass"
+msgid "Overnight"
+msgstr "Ночной"
+
+msgctxt "guest pass"
+msgid "Pending"
+msgstr "На рассмотрении"
+
+msgctxt "guest pass"
+msgid "Approved"
+msgstr "Одобрен"
+
+msgctxt "guest pass"
+msgid "Rejected"
+msgstr "Отклонён"
+
+msgctxt "guest pass"
+msgid "Cancelled"
+msgstr "Отменён"
+
+msgctxt "guest pass"
+msgid "Expired"
+msgstr "Истёк"
+
+msgid "residency"
+msgstr "заселение"
+
+msgid "guest full name"
+msgstr "ФИО гостя"
+
+msgid "document number"
+msgstr "номер документа"
+
+msgid "pass type"
+msgstr "тип пропуска"
+
+msgid "visit date"
+msgstr "дата визита"
+
+msgid "time from"
+msgstr "время с"
+
+msgid "time to"
+msgstr "время до"
+
+msgid "status"
+msgstr "статус"
+
+msgid "student comment"
+msgstr "комментарий студента"
+
+msgid "rejection reason"
+msgstr "причина отказа"
+
+msgid "reviewed by"
+msgstr "кто рассмотрел"
+
+msgid "guest pass"
+msgstr "гостевой пропуск"
+
+msgid "guest passes"
+msgstr "гостевые пропуска"
+
+msgid "The visit date cannot be in the past."
+msgstr "Дата визита не может быть в прошлом."
+
+msgid "A pass can be ordered only for an active residency."
+msgstr "Пропуск можно оформить только при активном заселении."
+
+msgid "The visit date must be within the dates of your residency."
+msgstr "Дата визита должна быть в пределах дат вашего заселения."
+
+#, python-format
+msgid "You cannot have more than %(limit)s pending or approved passes for future dates."
+msgstr "Нельзя иметь больше %(limit)s пропусков на будущие даты в статусах 'На рассмотрении' и 'Одобрен'."
+
+msgid "A day pass needs both the start and the end time."
+msgstr "Для дневного пропуска укажите время начала и окончания."
+
+#, python-format
+msgid "A day pass is allowed from %(start)s to %(end)s."
+msgstr "Дневной пропуск разрешён с %(start)s до %(end)s."
+
+msgid "The end of the visit must be later than its start."
+msgstr "Окончание визита должно быть позже его начала."
+
+msgid "Only the student who ordered the pass can do this."
+msgstr "Это может сделать только студент, оформивший пропуск."
+
+msgid "Only the commandant of this building can review the pass."
+msgstr "Рассмотреть пропуск может только комендант этого корпуса."
+
+msgid "Only the security of this building can see the pass."
+msgstr "Пропуск видит только охрана этого корпуса."
+
+msgid "You have no active residency, so you cannot order a pass."
+msgstr "У вас нет активного заселения, поэтому оформить пропуск нельзя."
+
+msgid "You can change the comment only while the pass is pending."
+msgstr "Комментарий можно изменить, только пока пропуск на рассмотрении."
+
+msgid "Only the student who ordered the pass can cancel it."
+msgstr "Отменить пропуск может только студент, который его оформил."
+
+msgid "Only a pending pass can be cancelled."
+msgstr "Отменить можно только пропуск на рассмотрении."
+
+msgid "The visit date has already passed."
+msgstr "Дата визита уже прошла."
+
+msgid "The student no longer lives in the dormitory."
+msgstr "Студент больше не проживает в общежитии."
+
+msgid "Only a pending pass can be approved."
+msgstr "Одобрить можно только пропуск на рассмотрении."
+
+msgid "Give the reason of the rejection."
+msgstr "Укажите причину отказа."
+
+msgid "Only a pending or approved pass can be rejected."
+msgstr "Отклонить можно только пропуск на рассмотрении или одобренный."
+
+msgid "Your guest pass is approved"
+msgstr "Ваш гостевой пропуск одобрен"
+
+#, python-format
+msgid "The pass for %(guest)s on %(date)s is approved."
+msgstr "Пропуск для %(guest)s на %(date)s одобрен."
+
+msgid "Your guest pass is rejected"
+msgstr "Ваш гостевой пропуск отклонён"
+
+#, python-format
+msgid "The pass for %(guest)s on %(date)s is rejected. Reason: %(reason)s"
+msgstr "Пропуск для %(guest)s на %(date)s отклонён. Причина: %(reason)s"
+
+#, python-format
+msgid "Approved guest: %(guest)s"
+msgstr "Одобренный гость: %(guest)s"
+
+#, python-format
+msgid ""
+"Guest: %(guest)s, document %(document)s.\n"
+"Visit: %(date)s, %(time_from)s-%(time_to)s.\n"
+"Building %(building)s, room %(room)s, student %(student)s."
+msgstr ""
+"Гость: %(guest)s, документ %(document)s.\n"
+"Визит: %(date)s, %(time_from)s-%(time_to)s.\n"
+"Корпус %(building)s, комната %(room)s, студент %(student)s."
+
+msgid "Approve selected passes"
+msgstr "Одобрить выбранные пропуска"
+
+msgid "Reject selected passes (fill the reason first)"
+msgstr "Отклонить выбранные пропуска (сначала заполните причину)"
+
+msgid "Expire selected overdue passes"
+msgstr "Пометить выбранные просроченные пропуска истёкшими"
+
+#, python-format
+msgid "Expired passes: %(count)s"
+msgstr "Истёкших пропусков: %(count)s"
+
+#, python-format
+msgid "Done: %(count)s"
+msgstr "Выполнено: %(count)s"

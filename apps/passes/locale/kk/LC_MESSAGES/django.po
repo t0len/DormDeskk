@@ -1,0 +1,182 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: dormdesk passes\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+msgid "Passes"
+msgstr "Рұқсатнамалар"
+
+msgctxt "guest pass"
+msgid "Day"
+msgstr "Күндізгі"
+
+msgctxt "guest pass"
+msgid "Overnight"
+msgstr "Түнгі"
+
+msgctxt "guest pass"
+msgid "Pending"
+msgstr "Қаралуда"
+
+msgctxt "guest pass"
+msgid "Approved"
+msgstr "Мақұлданды"
+
+msgctxt "guest pass"
+msgid "Rejected"
+msgstr "Қабылданбады"
+
+msgctxt "guest pass"
+msgid "Cancelled"
+msgstr "Бас тартылды"
+
+msgctxt "guest pass"
+msgid "Expired"
+msgstr "Мерзімі өтті"
+
+msgid "residency"
+msgstr "орналасу"
+
+msgid "guest full name"
+msgstr "қонақтың аты-жөні"
+
+msgid "document number"
+msgstr "құжат нөмірі"
+
+msgid "pass type"
+msgstr "рұқсатнама түрі"
+
+msgid "visit date"
+msgstr "келу күні"
+
+msgid "time from"
+msgstr "басталу уақыты"
+
+msgid "time to"
+msgstr "аяқталу уақыты"
+
+msgid "status"
+msgstr "мәртебесі"
+
+msgid "student comment"
+msgstr "студенттің түсініктемесі"
+
+msgid "rejection reason"
+msgstr "бас тарту себебі"
+
+msgid "reviewed by"
+msgstr "қараған"
+
+msgid "guest pass"
+msgstr "қонақ рұқсатнамасы"
+
+msgid "guest passes"
+msgstr "қонақ рұқсатнамалары"
+
+msgid "The visit date cannot be in the past."
+msgstr "Келу күні өткен күн бола алмайды."
+
+msgid "A pass can be ordered only for an active residency."
+msgstr "Рұқсатнаманы тек белсенді орналасу кезінде ресімдеуге болады."
+
+msgid "The visit date must be within the dates of your residency."
+msgstr "Келу күні сіздің орналасу мерзіміңіздің ішінде болуы керек."
+
+#, python-format
+msgid "You cannot have more than %(limit)s pending or approved passes for future dates."
+msgstr "Болашақ күндерге қаралудағы немесе мақұлданған рұқсатнамалар саны %(limit)s-ден аспауы керек."
+
+msgid "A day pass needs both the start and the end time."
+msgstr "Күндізгі рұқсатнама үшін басталу және аяқталу уақытын көрсетіңіз."
+
+#, python-format
+msgid "A day pass is allowed from %(start)s to %(end)s."
+msgstr "Күндізгі рұқсатнама %(start)s пен %(end)s аралығында ғана рұқсат етіледі."
+
+msgid "The end of the visit must be later than its start."
+msgstr "Келудің аяқталу уақыты басталу уақытынан кеш болуы керек."
+
+msgid "Only the student who ordered the pass can do this."
+msgstr "Мұны тек рұқсатнаманы ресімдеген студент жасай алады."
+
+msgid "Only the commandant of this building can review the pass."
+msgstr "Рұқсатнаманы тек осы корпустың коменданты қарай алады."
+
+msgid "Only the security of this building can see the pass."
+msgstr "Рұқсатнаманы тек осы корпустың күзеті көре алады."
+
+msgid "You have no active residency, so you cannot order a pass."
+msgstr "Сізде белсенді орналасу жоқ, сондықтан рұқсатнама ресімдей алмайсыз."
+
+msgid "You can change the comment only while the pass is pending."
+msgstr "Түсініктемені рұқсатнама қаралып жатқанда ғана өзгертуге болады."
+
+msgid "Only the student who ordered the pass can cancel it."
+msgstr "Рұқсатнамадан тек оны ресімдеген студент бас тарта алады."
+
+msgid "Only a pending pass can be cancelled."
+msgstr "Тек қаралудағы рұқсатнамадан бас тартуға болады."
+
+msgid "The visit date has already passed."
+msgstr "Келу күні өтіп кетті."
+
+msgid "The student no longer lives in the dormitory."
+msgstr "Студент енді жатақханада тұрмайды."
+
+msgid "Only a pending pass can be approved."
+msgstr "Тек қаралудағы рұқсатнаманы мақұлдауға болады."
+
+msgid "Give the reason of the rejection."
+msgstr "Бас тарту себебін көрсетіңіз."
+
+msgid "Only a pending or approved pass can be rejected."
+msgstr "Тек қаралудағы немесе мақұлданған рұқсатнаманы қабылдамауға болады."
+
+msgid "Your guest pass is approved"
+msgstr "Қонақ рұқсатнамаңыз мақұлданды"
+
+#, python-format
+msgid "The pass for %(guest)s on %(date)s is approved."
+msgstr "%(guest)s үшін %(date)s күнгі рұқсатнама мақұлданды."
+
+msgid "Your guest pass is rejected"
+msgstr "Қонақ рұқсатнамаңыз қабылданбады"
+
+#, python-format
+msgid "The pass for %(guest)s on %(date)s is rejected. Reason: %(reason)s"
+msgstr "%(guest)s үшін %(date)s күнгі рұқсатнама қабылданбады. Себебі: %(reason)s"
+
+#, python-format
+msgid "Approved guest: %(guest)s"
+msgstr "Мақұлданған қонақ: %(guest)s"
+
+#, python-format
+msgid ""
+"Guest: %(guest)s, document %(document)s.\n"
+"Visit: %(date)s, %(time_from)s-%(time_to)s.\n"
+"Building %(building)s, room %(room)s, student %(student)s."
+msgstr ""
+"Қонақ: %(guest)s, құжат %(document)s.\n"
+"Келу: %(date)s, %(time_from)s-%(time_to)s.\n"
+"Корпус %(building)s, бөлме %(room)s, студент %(student)s."
+
+msgid "Approve selected passes"
+msgstr "Таңдалған рұқсатнамаларды мақұлдау"
+
+msgid "Reject selected passes (fill the reason first)"
+msgstr "Таңдалған рұқсатнамаларды қабылдамау (алдымен себебін толтырыңыз)"
+
+msgid "Expire selected overdue passes"
+msgstr "Таңдалған мерзімі өткен рұқсатнамаларды жарамсыз деп белгілеу"
+
+#, python-format
+msgid "Expired passes: %(count)s"
+msgstr "Мерзімі өткен рұқсатнамалар: %(count)s"
+
+#, python-format
+msgid "Done: %(count)s"
+msgstr "Орындалды: %(count)s"
