@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as _
+
 from rest_framework import serializers
 
 from apps.housing.models import Building, Floor, Room, Bed
@@ -15,20 +17,20 @@ class BuildingSerializer(serializers.ModelSerializer):
 
         if user.role != User.Role.COMMANDANT:
             raise serializers.ValidationError(
-                "You must be a commandant to create or update a building."
+                _("You must be a commandant to create or update a building.")
             )
 
         commandant = attrs.get("commandant", user)
         if commandant and commandant.role != User.Role.COMMANDANT:
             raise serializers.ValidationError({
-                "commandant": "The commandant must have the role of COMMANDANT."
+                "commandant": _("The commandant must have the role of COMMANDANT.")
             })
 
         security_users = attrs.get("security", [])
         for security_user in security_users:
             if security_user.role != User.Role.SECURITY:
                 raise serializers.ValidationError({
-                    "security": "All security users must have the role of SECURITY."
+                    "security": _("All security users must have the role of SECURITY.")
                 })
 
         return attrs
@@ -44,23 +46,25 @@ class FloorSerializer(serializers.ModelSerializer):
 
         if building.commandant_id != user.id:
             raise serializers.ValidationError(
-                "You are not the commandant of this building."
+                _("You are not the commandant of this building.")
             )
         return building
+
 
 class RoomSerializer(serializers.ModelSerializer):
     class Meta:
         model = Room
         fields = "__all__"
 
-    def validate_floor (self, floor):
+    def validate_floor(self, floor):
         user = self.context["request"].user
 
         if floor.building.commandant_id != user.id:
             raise serializers.ValidationError(
-                "You are not the commandant of this building."
+                _("You are not the commandant of this building.")
             )
         return floor
+
 
 class BedSerializer(serializers.ModelSerializer):
     class Meta:
@@ -72,22 +76,23 @@ class BedSerializer(serializers.ModelSerializer):
 
         if room.floor.building.commandant_id != user.id:
             raise serializers.ValidationError(
-                "You are not the commandant of this building."
+                _("You are not the commandant of this building.")
             )
         return room
 
 
 class AvailableBedsSerializer(serializers.Serializer):
-    building = serializers.IntegerField(required = False)
-    date = serializers.DateField(required = True)
+    building = serializers.IntegerField(required=False)
+    date = serializers.DateField(required=True)
     room_type = serializers.ChoiceField(
-        choices = ["double", "triple", "quad"],
-        required = False
-    )   
+        choices=["double", "triple", "quad"],
+        required=False
+    )
     gender = serializers.ChoiceField(
-        choices = ["male", "female"],
-        required = False
-    ) 
+        choices=["male", "female"],
+        required=False
+    )
+
 
 class BuildingOccupancySerializer(serializers.Serializer):
     building_id = serializers.IntegerField()
@@ -96,5 +101,3 @@ class BuildingOccupancySerializer(serializers.Serializer):
     occupied_beds = serializers.IntegerField()
     free_beds = serializers.IntegerField()
     out_of_service_beds = serializers.IntegerField()
-
-    

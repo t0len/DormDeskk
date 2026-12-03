@@ -1,3 +1,4 @@
+from django.utils.translation import gettext_lazy as _
 from django.db.models import Q, Count
 
 from rest_framework import viewsets, status
@@ -100,7 +101,7 @@ class BuildingViewSet(HousingBaseViewSet):
             building.save(update_fields = ["is_active"])
 
             return Response(
-                {"detail": "Building has associated rooms or residencies. It has been deactivated instead of deleted."},
+                {"detail": _("Building has associated rooms or residencies. It has been deactivated instead of deleted.")},
             )
 
         building.delete()
@@ -156,7 +157,7 @@ class FloorViewSet(HousingBaseViewSet):
 
         if self.has_residencies(obj):
             return Response(
-                {"detail": "Object has associated residencies and cannot be deleted."},
+                {"detail": _("Object has associated residencies and cannot be deleted.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -173,7 +174,7 @@ class RoomViewSet(HousingBaseViewSet):
     
             if self.has_residencies(obj):
                 return Response(
-                    {"detail": "Object has associated residencies and cannot be deleted."},
+                    {"detail": _("Object has associated residencies and cannot be deleted.")},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
     
@@ -212,9 +213,9 @@ class BedViewSet(HousingBaseViewSet):
 
             rebuild_building_occupancy.delay(building_id)
 
-            return Response({
-                "detail":" Bed is Occupied"},
-            status=status.HTTP_400_BAD_REQUEST,
+            return Response(
+                {"detail": _("Bed is occupied")},
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         bed.delete()
@@ -279,7 +280,7 @@ class BedViewSet(HousingBaseViewSet):
 
         return Response({
             "success":True,
-            "message": "Bed has been taken out of service.",
+            "message": _("Bed has been taken out of service."),
             "has_active_residency": active_residency,
         })
 
@@ -292,5 +293,5 @@ class BedViewSet(HousingBaseViewSet):
 
         return Response({
             "success": True,
-            "message": "Bad has been restored"
+            "message": _("Bed has been restored."),
         })

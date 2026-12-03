@@ -1,0 +1,157 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DormDesk\n"
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "Двухместная"
+msgstr "Двухместная"
+
+msgid "Трёхместная"
+msgstr "Трёхместная"
+
+msgid "Четырёхместная"
+msgstr "Четырёхместная"
+
+msgid "В порядке"
+msgstr "В порядке"
+
+msgid "Снято с эксплуатации"
+msgstr "Снято с эксплуатации"
+
+msgid "Мужская"
+msgstr "Мужская"
+
+msgid "Женская"
+msgstr "Женская"
+
+msgid "Название"
+msgstr "Название"
+
+msgid "Адрес"
+msgstr "Адрес"
+
+msgid "Описание"
+msgstr "Описание"
+
+msgid "Активен"
+msgstr "Активен"
+
+msgid "Комендант"
+msgstr "Комендант"
+
+msgid "Охрана"
+msgstr "Охрана"
+
+msgid "Корпус"
+msgstr "Корпус"
+
+msgid "Корпуса"
+msgstr "Корпуса"
+
+msgid "Номер этажа"
+msgstr "Номер этажа"
+
+msgid "Этаж"
+msgstr "Этаж"
+
+msgid "Этажи"
+msgstr "Этажи"
+
+msgid "Номер комнаты"
+msgstr "Номер комнаты"
+
+msgid "Тип комнаты"
+msgstr "Тип комнаты"
+
+msgid "Для кого"
+msgstr "Для кого"
+
+msgid "Комната"
+msgstr "Комната"
+
+msgid "Комнаты"
+msgstr "Комнаты"
+
+msgid "Номер места"
+msgstr "Номер места"
+
+msgid "Состояние"
+msgstr "Состояние"
+
+msgid "Место"
+msgstr "Место"
+
+msgid "Места"
+msgstr "Места"
+
+msgid "You must be a commandant to create or update a building."
+msgstr "Для создания или изменения корпуса необходимо быть комендантом."
+
+msgid "The commandant must have the role of COMMANDANT."
+msgstr "У коменданта должна быть роль COMMANDANT."
+
+msgid "All security users must have the role of SECURITY."
+msgstr "У всех сотрудников охраны должна быть роль SECURITY."
+
+msgid "You are not the commandant of this building."
+msgstr "Вы не являетесь комендантом этого корпуса."
+
+msgid "Building has associated rooms or residencies. It has been deactivated instead of deleted."
+msgstr "В корпусе есть комнаты или заселения. Вместо удаления он деактивирован."
+
+msgid "Object has associated residencies and cannot be deleted."
+msgstr "Объект связан с заселениями и не может быть удалён."
+
+msgid "Bed is occupied"
+msgstr "Койко-место занято"
+
+msgid "Bed has been taken out of service."
+msgstr "Койко-место выведено из эксплуатации."
+
+msgid "Bed has been restored."
+msgstr "Койко-место восстановлено."
+
+msgid "Bed not found"
+msgstr "Койко-место не найдено"
+
+msgid "Not active Residency"
+msgstr "Нет активного заселения"
+
+msgid "Commandant email not found"
+msgstr "Email коменданта не найден"
+
+msgid "Commandant notified"
+msgstr "Комендант уведомлён"
+
+msgid "DormDesk: Bed taken out of service"
+msgstr "DormDesk: Койко-место выведено из эксплуатации"
+
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Bed #%(bed_number)s in room #%(room_number)s of building %(building_name)s has been taken out of service.\n"
+"However, an active residency is still assigned to this bed."
+msgstr ""
+"Здравствуйте, %(name)s!\n"
+"\n"
+"Койко-место №%(bed_number)s в комнате №%(room_number)s корпуса %(building_name)s выведено из эксплуатации.\n"
+"Однако за этим местом всё ещё числится активное заселение."
+
+msgid "DormDesk: Occupied bed out of service"
+msgstr "DormDesk: Занятое койко-место выведено из эксплуатации"
+
+#, python-format
+msgid ""
+"Hello, %(name)s!\n"
+"\n"
+"Bed #%(bed_number)s in room %(room_number)s of building %(building_name)s is still occupied, although it has been taken out of service.\n"
+"Please resolve this situation."
+msgstr ""
+"Здравствуйте, %(name)s!\n"
+"\n"
+"Койко-место №%(bed_number)s в комнате %(room_number)s корпуса %(building_name)s всё ещё занято, хотя оно выведено из эксплуатации.\n"
+"Пожалуйста, урегулируйте эту ситуацию."
