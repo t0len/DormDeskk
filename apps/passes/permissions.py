@@ -23,7 +23,7 @@ class IsPassOwner(BasePermission):
         return obj.residency.student_id == request.user.pk
 
 class CanReviewPass(BasePermission):
-    message = _("Only commandant of this building can review the pass.")
+    message = _("Only the commandant of this building can review the pass.")
 
     def has_permission(self, request: Request, view: APIView) -> bool:
         return _is_active_user(request) and is_commandant(request.user)

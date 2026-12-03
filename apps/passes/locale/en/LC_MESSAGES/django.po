@@ -1,0 +1,182 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: dormdesk passes\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Passes"
+msgstr "Passes"
+
+msgctxt "guest pass"
+msgid "Day"
+msgstr "Day"
+
+msgctxt "guest pass"
+msgid "Overnight"
+msgstr "Overnight"
+
+msgctxt "guest pass"
+msgid "Pending"
+msgstr "Pending"
+
+msgctxt "guest pass"
+msgid "Approved"
+msgstr "Approved"
+
+msgctxt "guest pass"
+msgid "Rejected"
+msgstr "Rejected"
+
+msgctxt "guest pass"
+msgid "Cancelled"
+msgstr "Cancelled"
+
+msgctxt "guest pass"
+msgid "Expired"
+msgstr "Expired"
+
+msgid "residency"
+msgstr "residency"
+
+msgid "guest full name"
+msgstr "guest full name"
+
+msgid "document number"
+msgstr "document number"
+
+msgid "pass type"
+msgstr "pass type"
+
+msgid "visit date"
+msgstr "visit date"
+
+msgid "time from"
+msgstr "time from"
+
+msgid "time to"
+msgstr "time to"
+
+msgid "status"
+msgstr "status"
+
+msgid "student comment"
+msgstr "student comment"
+
+msgid "rejection reason"
+msgstr "rejection reason"
+
+msgid "reviewed by"
+msgstr "reviewed by"
+
+msgid "guest pass"
+msgstr "guest pass"
+
+msgid "guest passes"
+msgstr "guest passes"
+
+msgid "The visit date cannot be in the past."
+msgstr "The visit date cannot be in the past."
+
+msgid "A pass can be ordered only for an active residency."
+msgstr "A pass can be ordered only for an active residency."
+
+msgid "The visit date must be within the dates of your residency."
+msgstr "The visit date must be within the dates of your residency."
+
+#, python-format
+msgid "You cannot have more than %(limit)s pending or approved passes for future dates."
+msgstr "You cannot have more than %(limit)s pending or approved passes for future dates."
+
+msgid "A day pass needs both the start and the end time."
+msgstr "A day pass needs both the start and the end time."
+
+#, python-format
+msgid "A day pass is allowed from %(start)s to %(end)s."
+msgstr "A day pass is allowed from %(start)s to %(end)s."
+
+msgid "The end of the visit must be later than its start."
+msgstr "The end of the visit must be later than its start."
+
+msgid "Only the student who ordered the pass can do this."
+msgstr "Only the student who ordered the pass can do this."
+
+msgid "Only the commandant of this building can review the pass."
+msgstr "Only the commandant of this building can review the pass."
+
+msgid "Only the security of this building can see the pass."
+msgstr "Only the security of this building can see the pass."
+
+msgid "You have no active residency, so you cannot order a pass."
+msgstr "You have no active residency, so you cannot order a pass."
+
+msgid "You can change the comment only while the pass is pending."
+msgstr "You can change the comment only while the pass is pending."
+
+msgid "Only the student who ordered the pass can cancel it."
+msgstr "Only the student who ordered the pass can cancel it."
+
+msgid "Only a pending pass can be cancelled."
+msgstr "Only a pending pass can be cancelled."
+
+msgid "The visit date has already passed."
+msgstr "The visit date has already passed."
+
+msgid "The student no longer lives in the dormitory."
+msgstr "The student no longer lives in the dormitory."
+
+msgid "Only a pending pass can be approved."
+msgstr "Only a pending pass can be approved."
+
+msgid "Give the reason of the rejection."
+msgstr "Give the reason of the rejection."
+
+msgid "Only a pending or approved pass can be rejected."
+msgstr "Only a pending or approved pass can be rejected."
+
+msgid "Your guest pass is approved"
+msgstr "Your guest pass is approved"
+
+#, python-format
+msgid "The pass for %(guest)s on %(date)s is approved."
+msgstr "The pass for %(guest)s on %(date)s is approved."
+
+msgid "Your guest pass is rejected"
+msgstr "Your guest pass is rejected"
+
+#, python-format
+msgid "The pass for %(guest)s on %(date)s is rejected. Reason: %(reason)s"
+msgstr "The pass for %(guest)s on %(date)s is rejected. Reason: %(reason)s"
+
+#, python-format
+msgid "Approved guest: %(guest)s"
+msgstr "Approved guest: %(guest)s"
+
+#, python-format
+msgid ""
+"Guest: %(guest)s, document %(document)s.\n"
+"Visit: %(date)s, %(time_from)s-%(time_to)s.\n"
+"Building %(building)s, room %(room)s, student %(student)s."
+msgstr ""
+"Guest: %(guest)s, document %(document)s.\n"
+"Visit: %(date)s, %(time_from)s-%(time_to)s.\n"
+"Building %(building)s, room %(room)s, student %(student)s."
+
+msgid "Approve selected passes"
+msgstr "Approve selected passes"
+
+msgid "Reject selected passes (fill the reason first)"
+msgstr "Reject selected passes (fill the reason first)"
+
+msgid "Expire selected overdue passes"
+msgstr "Expire selected overdue passes"
+
+#, python-format
+msgid "Expired passes: %(count)s"
+msgstr "Expired passes: %(count)s"
+
+#, python-format
+msgid "Done: %(count)s"
+msgstr "Done: %(count)s"
