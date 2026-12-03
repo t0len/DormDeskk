@@ -106,8 +106,12 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
-CELERY_BEAT_SCHEDULE = {}
-
+CELERY_BEAT_SCHEDULE = {
+    "residency-flag-overdue-residencies": {
+        "task": "apps.residency.tasks.flag_overdue_residencies",
+        "schedule": 86400.0,
+    },
+}
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 STATIC_URL = "static/"

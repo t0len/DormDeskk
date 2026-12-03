@@ -114,3 +114,28 @@ class ApplicationStatusLogSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = fields
+
+
+class ApplicationRejectSerializer(serializers.Serializer):
+    rejection_reason = serializers.CharField(
+        required=True,
+        allow_blank=False,
+        trim_whitespace=True,
+    )
+
+
+class BedAssignmentSerializer(serializers.Serializer):
+    bed = serializers.IntegerField(min_value=1)
+    start_date = serializers.DateField()
+    planned_end_date = serializers.DateField()
+
+    def validate(self, attrs):
+        if attrs["planned_end_date"] <= attrs["start_date"]:
+            raise serializers.ValidationError(
+                _("The planned end date must be after the start date.")
+            )
+        return attrs
+
+
+class MoveOutSerializer(serializers.Serializer):
+    actual_end_date = serializers.DateField()

@@ -1,7 +1,11 @@
 from datetime import date
+from unittest.mock import patch
 
 from rest_framework import status
 from rest_framework.test import APITestCase
+
+from django.core.cache import cache
+from django.test import override_settings
 
 from apps.housing.constants import BedState, RoomGender, RoomType
 from apps.housing.models import Bed, Building, Floor, Room
@@ -14,8 +18,21 @@ from apps.residency.models import (
 from apps.users.models import User
 
 
+@override_settings(
+    CACHES={
+        "default": {
+            "BACKEND": ("django.core.cache.backends.locmem.LocMemCache"),
+            "LOCATION": "residency-api-tests",
+        }
+    },
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+)
 class ResidencyAPITests(APITestCase):
     BASE_URL = "/residency/api/"
+
+    def setUp(self) -> None:
+        super().setUp()
+        cache.clear()
 
     @classmethod
     def setUpTestData(cls) -> None:
@@ -347,3 +364,177 @@ class ResidencyAPITests(APITestCase):
             response["Location"],
             "/residency/applications/",
         )
+
+    def test_cancel_application(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.post(
+            f"{self.application_url(self.application.pk)}cancel/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.application.refresh_from_db()
+        self.assertEqual(
+            self.application.status,
+            ApplicationStatus.CANCELLED,
+        )
+        self.assertTrue(
+            ApplicationStatusLog.objects.filter(
+                application=self.application,
+                new_status=ApplicationStatus.CANCELLED,
+            ).exists()
+        )
+
+    def test_approve_application(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        with (
+            patch("apps.residency.business.notify_application_decision.delay") as task,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            response = self.client.post(
+                f"{self.application_url(self.application.pk)}approve/"
+            )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.application.refresh_from_db()
+        self.assertEqual(
+            self.application.status,
+            ApplicationStatus.APPROVED,
+        )
+        self.assertIsNotNone(self.application.reviewed_at)
+        task.assert_called_once_with(self.application.pk)
+
+    def test_reject_application_without_reason(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        response = self.client.post(
+            f"{self.application_url(self.application.pk)}reject/",
+            {"rejection_reason": ""},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_reject_application_with_reason(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        response = self.client.post(
+            f"{self.application_url(self.application.pk)}reject/",
+            {"rejection_reason": "No available rooms"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.application.refresh_from_db()
+        self.assertEqual(
+            self.application.status,
+            ApplicationStatus.REJECTED,
+        )
+        self.assertEqual(
+            self.application.rejection_reason,
+            "No available rooms",
+        )
+
+    def test_student_cannot_approve_application(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.post(
+            f"{self.application_url(self.application.pk)}approve/"
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_assign_bed(self) -> None:
+        self.residency.delete()
+
+        self.application.status = ApplicationStatus.APPROVED
+        self.application.save()
+
+        self.client.force_authenticate(user=self.commandant)
+
+        response = self.client.post(
+            f"{self.application_url(self.application.pk)}assign-bed/",
+            {
+                "bed": self.bed.pk,
+                "start_date": "2026-09-01",
+                "planned_end_date": "2027-06-01",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertTrue(
+            Residency.objects.filter(
+                application=self.application,
+                status=ResidencyStatus.ACTIVE,
+            ).exists()
+        )
+
+    def test_assign_bed_to_pending_application(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        response = self.client.post(
+            f"{self.application_url(self.application.pk)}assign-bed/",
+            {
+                "bed": self.bed.pk,
+                "start_date": "2026-09-01",
+                "planned_end_date": "2027-06-01",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_move_out(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        with (
+            patch("apps.residency.business.notify_student_move_out.delay") as task,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            response = self.client.post(
+                f"{self.residency_url(self.residency.pk)}move-out/",
+                {"actual_end_date": "2026-12-01"},
+                format="json",
+            )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.residency.refresh_from_db()
+        self.assertEqual(
+            self.residency.status,
+            ResidencyStatus.ENDED,
+        )
+        task.assert_called_once_with(self.residency.pk)
+
+    def test_move_out_invalid_date(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        response = self.client.post(
+            f"{self.residency_url(self.residency.pk)}move-out/",
+            {"actual_end_date": "2026-01-01"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_application_rate_limit(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        for _ in range(5):
+            response = self.client.post(
+                f"{self.BASE_URL}applications/",
+                {},
+                format="json",
+            )
+            self.assertEqual(response.status_code, 400)
+
+        response = self.client.post(
+            f"{self.BASE_URL}applications/",
+            {},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 429)
+
+
