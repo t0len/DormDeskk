@@ -14,7 +14,7 @@ def bed_is_occupied(bed: Bed, on_date: date) -> bool:
     return Residency.objects.filter(
         bed=bed,
         status=ResidencyStatus.ACTIVE,
-        start_date_lte=on_date,
+        start_date__lte=on_date,
     ).filter(
         Q(planned_end_date__gte=on_date) | Q(actual_end_date__gte=on_date)
     ).exists()

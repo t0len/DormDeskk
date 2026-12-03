@@ -1,4 +1,5 @@
 from pathlib import Path
+from celery.schedules import crontab
 
 from apps.abstracts.constants import CACHE_KEY_PREFIX
 from settings.conf import (
@@ -6,6 +7,8 @@ from settings.conf import (
     DEBUG,
     REDIS_URL, 
     SECRET_KEY,
+    CELERY_BROKER_URL,
+    CELERY_RESULT_BACKEND,
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -87,6 +90,10 @@ LANGUAGES = [
     ("ru", "Russian"),
     ("kk", "Kazakh"),
 ]
+LOCALE_PATHS = [
+    BASE_DIR / "locale",
+]
+
 TIME_ZONE = "Asia/Almaty"
 USE_I18N = True
 USE_TZ = True
@@ -94,7 +101,7 @@ USE_TZ = True
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": ("rest_framework.pagination.PageNumberPagination"),
     "PAGE_SIZE": 10,
-    "EXCEPTION_HANDLER:": "settings.api_exception.custom_exception_handler",
+    "EXCEPTION_HANDLER": "settings.api_exceptions.custom_exception_handler",
 }
 
 CACHES = {
@@ -112,7 +119,14 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BROKER_URL = CELERY_BROKER_URL
+CELERY_RESULT_BACKEND = CELERY_RESULT_BACKEND
+CELERY_BEAT_SCHEDULE = {
+    "alert-out-of-service-beds-still-occupied":{
+        "task": "apps.housing.tasks.alert_out_of_service_beds_still_occupied",
+        "schedule": crontab(hour=9, minute = 0)
+    }
+}
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 

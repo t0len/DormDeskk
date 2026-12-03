@@ -1,15 +1,19 @@
+
 from django.db import models
+from django.utils.translation import gettext_lazy as _
+
 
 class RoomType(models.TextChoices):
-    DOUBLE = "double", "двухместная"
-    TRIPLE = "triple", "трехместная"
-    QUAD = "quad", "четырехместная"
+    DOUBLE = "double", _("Двухместная")
+    TRIPLE = "triple", _("Трёхместная")
+    QUAD = "quad", _("Четырёхместная")
+
 
 class BedState(models.TextChoices):
-    NORMAL = "normal", "Впорядке"
-    OUT_OF_SERVICE = "out_of_service", "Снят с эксплуатации"
+    NORMAL = "normal", _("В порядке")
+    OUT_OF_SERVICE = "out_of_service", _("Снято с эксплуатации")
+
 
 class RoomGender(models.TextChoices):
-    MALE = "male", "Мужская"
-    FEMALE = "female", "Женская"
-
+    MALE = "male", _("Мужская")
+    FEMALE = "female", _("Женская")
