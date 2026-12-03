@@ -8,6 +8,7 @@ from django.db import models
 
 from apps.abstracts.models import TimeStampedModel
 from apps.residency.constants import ApplicationStatus, ResidencyStatus, RoomTypeChoice
+from apps.housing.constants import BedState
 
 if TYPE_CHECKING:
     from apps.housing.models import Bed, Building
@@ -140,8 +141,8 @@ class Residency(TimeStampedModel):
             if active_res.exists():
                 raise ValidationError("У этого студента уже есть активное заселение.")
 
-        if hasattr(self, "bed") and self.bed and self.bed.status != "normal":
-            raise ValidationError({"bed": "Нельзя заселить на место, снятое с эксплуатации."})
+        if self.bed_id and self.bed.state != BedState.NORMAL:
+            raise ValidationError({"bed": "Выбранное место недоступно для заселения."})
 
         if self.status == ResidencyStatus.ACTIVE and hasattr(self, "bed") and self.bed:
             end_check = self.planned_end_date

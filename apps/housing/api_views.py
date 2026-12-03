@@ -75,7 +75,7 @@ class HousingBaseViewSet(viewsets.ModelViewSet):
 
 class BuildingViewSet(HousingBaseViewSet):
     queryset = Building.objects.all()
-    serializers_class = BuildingSerializer
+    serializer_class = BuildingSerializer
 
     def perform_create(self, serializer):
         serializer.save(commandant=self.request.user)
@@ -103,7 +103,7 @@ class BuildingViewSet(HousingBaseViewSet):
 
 class FloorViewSet(HousingBaseViewSet):
     queryset = Floor.objects.select_related("building").all()
-    serializers_class = FloorSerializer
+    serializer_class = FloorSerializer
 
     def destroy(self, request, *args, **kwargs):
         obj = self.get_object()
@@ -120,7 +120,7 @@ class FloorViewSet(HousingBaseViewSet):
 
 class RoomViewSet(HousingBaseViewSet):
     queryset = Room.objects.select_related("floor__building").all()
-    serializers_class = RoomSerializer
+    serializer_class = RoomSerializer
 
     def destroy(self, request, *args, **kwargs):
             obj = self.get_object()
@@ -138,7 +138,7 @@ class RoomViewSet(HousingBaseViewSet):
 
 class BedViewSet(HousingBaseViewSet):
     queryset = Bed.objects.select_related("room__floor__building").all()
-    serializers_class = BedSerializer
+    serializer_class = BedSerializer
 
     def destroy(self, request, *args, **kwargs):
         bed = self.get_object()
