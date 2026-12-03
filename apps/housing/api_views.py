@@ -20,6 +20,7 @@ from apps.users.models import User
 from apps.housing.serializers import AvailableBedsSerializer, BuildingOccupancySerializer
 from apps.housing.permissions import IsBuildingCommandant, IsBuildingSecurity
 from apps.housing.tasks import (notify_commandant_bed_out_of_service, rebuild_building_occupancy)
+from apps.abstracts.rate_limit import rate_limit
 
 
 class HousingBaseViewSet(viewsets.ModelViewSet):
@@ -224,6 +225,7 @@ class BedViewSet(HousingBaseViewSet):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=False, methods=["get"], url_path="available")
+    @rate_limit(scope="ip", limit=10, per="minute")
     def available_beds(self, request):
         filters = AvailableBedsSerializer(data=request.query_params)
         filters.is_valid(raise_exception=True)
