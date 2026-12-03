@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
+from django.utils.translation import gettext as _
 
 from apps.tickets.constants import CLOSED_STATUSES
 from apps.tickets.forms import TicketCommentForm, TicketForm
@@ -20,7 +21,7 @@ from apps.users.services import is_student
 
 def _require_student(user: User) -> None:
     if not is_student(user):
-        raise PermissionDenied("Этот раздел доступен только студентам.")
+        raise PermissionDenied(_("This section is for students only."))
 
 
 def _add_service_errors(form: forms.BaseForm, error: ValidationError) -> None:

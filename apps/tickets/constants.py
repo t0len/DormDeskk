@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 TITLE_MAXIMUM_LENGTH = 100
 CONSTANTS_MAXIMUM_LENGTH = 20
@@ -6,24 +7,24 @@ TICKET_COMMENT_MAXIMUM_LENGTH = 200
 
 
 class TicketCategory(models.TextChoices):
-    PLUMBING = "plumbing", "Сантехника"
-    ELECTRICITY = "electricity", "Электрика"
-    FURNITURE = "furniture", "Мебель"
-    INTERNET = "internet", "Интернет"
-    OTHER = "other", "Другое"
+    PLUMBING = "plumbing", _("Plumbing")
+    ELECTRICITY = "electricity", _("Electrical")
+    FURNITURE = "furniture", _("Furniture")
+    INTERNET = "internet", _("Internet")
+    OTHER = "other", _("Other")
 
 
 class TicketPriority(models.TextChoices):
-    LOW = "low", "Низкий"
-    MEDIUM = "medium", "Средний"
-    HIGH = "high", "Высокий"
+    LOW = "low", _("Low")
+    MEDIUM = "medium", _("Medium")
+    HIGH = "high", _("High")
 
 
 class TicketStatus(models.TextChoices):
-    NEW = "new", "Новая"
-    IN_PROGRESS = "in_progress", "В работе"
-    DONE = "done", "Завершена"
-    REJECTED = "rejected", "Отклонена"
+    NEW = "new", _("New")
+    IN_PROGRESS = "in_progress", _("In progress")
+    DONE = "done", _("Completed")
+    REJECTED = "rejected", _("Rejected")
 
 
 CLOSED_STATUSES = frozenset({TicketStatus.DONE, TicketStatus.REJECTED})
