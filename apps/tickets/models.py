@@ -63,6 +63,7 @@ class Ticket(TimeStampedModel):
         null=True,
     )
     closed_at = models.DateTimeField("дата закрытия", blank=True, null=True)
+    escalated_at = models.DateTimeField("escalation time", null=True, blank=True)
 
     class Meta:
         verbose_name = "заявка на ремонт"

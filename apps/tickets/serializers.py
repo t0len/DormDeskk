@@ -1,6 +1,8 @@
 from rest_framework import serializers
+from django.contriv.auth import get_user_model
 
 from apps.tickets.models import Ticket, TicketComment
+from apps.tickets.constants import TICKET_COMMENT_MAXIMUM_LENGTH, TicketStatus
 
 class TicketReadSerializer(serializers.ModelSeriallizer):
     class Meta:
@@ -56,3 +58,19 @@ class CommentWriteSerializer(serializers.ModelSerializers):
     class Meta:
         model = TicketComment
         fields = ("text",)
+
+class TicketStatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=TicketStatus.choices)
+
+    comment = serializers.CharField(
+        required=False,
+        default="",
+        allow_blank=True,
+        max_length=TICKET_COMMENT_MAXIMUM_LENGTH,
+    )
+
+class TicketAssignmentSerializer(serializers.Serializer):
+    assigned_to = serializers.PrimaryKeyRelatedField(
+        queryset=get_user_model().objects.filter(is_active=True),
+        allow_null=True,
+    )

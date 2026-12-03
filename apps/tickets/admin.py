@@ -37,6 +37,18 @@ class TicketAdminForm(forms.ModelForm):
             "assigned_to",
         ]
 
+    def clean_assigned_to(self):
+        assignee = self.cleaned_date["assigned_to"]
+
+        if(
+            assignee is not None
+            and assignee.pk != self.instance.assigned_to_id
+            and not assignee.is_active
+        ):
+            raise forms.ValidationError("Select an active user.")
+
+        return assignee
+
 
 class TicketCommentInline(admin.TabularInline):
     model = TicketComment

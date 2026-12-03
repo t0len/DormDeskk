@@ -1,4 +1,4 @@
-from django.core.exceptios import ObjectDoesNotExist
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
 from rest_framework import status, generics
@@ -7,7 +7,8 @@ from rest_framework.exceptions import ValidationError, NotFound
 from rest_framework.responce import Response
 
 from apps.tickets import serializers, services
-from apps.ticket.permission import IsCommandantOfTicketBuilding, IsTicketAuthor
+from apps.tickets.permission import IsCommandantOfTicketBuilding, IsTicketAuthor
+from apps.abstracts.rate_limit import rate_limit
 
 def call_service(service, **kwargs):
     try:
@@ -62,6 +63,7 @@ class TicketListCreateView(TicketScopedView):
 
         return Response(data)
 
+    @rate_limit(scope="user", limit=5, per="minute")
     def post(self, request):
         serializer = serializers.TicketCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -176,5 +178,45 @@ class TicketCommentDetailView(TicketScopedView):
         )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+class TicketStatusView(TicketScopedView):
+    permission_classes = [IsCommandantOfTicketBuilding]
+    serializer_class = serializers.TicketStatusSerializer
+
+    def post(self, request, ticket_id):
+        ticket = self.get_object()
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ticket = call_service(
+            services.change_ticket_status,
+            ticket_id=ticket.pk,
+            actor=request.user,
+            new_status=serializer.validated_data["comment"],
+        )
+
+        return Response(serializers.TicketReadSerializer(
+            ticket,
+            context=self.get_serializer_context(),
+        ).data)
+
+class TicketAssignmentView(TicketScopedView):
+    permission_classes = [IsCommandantOfTicketBuilding]
+    serializer_class = serializers.TicketAssignmentSerializer
+
+    def post(self, request, ticket_id):
+        ticket = self.get_object()
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ticket = call_service(
+            services.assign_ticket,
+            ticket_id=ticket.pk,
+            actor=request.user,
+            assigned_to=serializer.validated_data["assigned_to"],
+        )
+
+        return Response(serializers.TicketReadSerializer(
+            ticket,
+            context=self.get_serializer_context(),
+        ).data)
     
     

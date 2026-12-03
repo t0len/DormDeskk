@@ -1,3 +1,5 @@
+from functools import partial
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
@@ -14,7 +16,7 @@ from apps.tickets.constants import (
 from apps.tickets.models import Ticket, TicketComment
 from apps.users.models import User
 from apps.users.services import is_commandant, is_student
-
+from apps.tickets.tasks import notify_commandant_new_ticket, notify_student_status_changed
 
 def residency_for_new_ticket(user: User) -> Residency | None:
     residency = active_residency_for(user)
@@ -41,7 +43,7 @@ def create_ticket(
     residency = residency_for_new_ticket(actor)
     if residency is None:
         raise ValidationError("Для создания заявки нужно активное заселение.")
-    return Ticket.objects.create(
+    ticket = Ticket.objects.create(
         author=actor,
         residency=residency,
         category=category,
@@ -50,6 +52,9 @@ def create_ticket(
         photo=photo or "",
         priority=priority,
     )
+
+    transaction.on_commit(partial(notify_commandant_new_ticket.delay, ticket.pk))
+    return ticket
 
 
 @transaction.atomic
@@ -71,20 +76,49 @@ def change_ticket_status(
     new_status: str,
     comment: str = "",
 ) -> Ticket:
-    if not is_commandant(actor):
-        raise PermissionDenied("Статус заявки меняет только комендант.")
     ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
-    if new_status not in ALLOWED_STATUS_TRANSITION.get(ticket.status, frozenset()):
-        raise ValidationError("Недопустимый переход статуса.")
+
+    if not commandant_manages_ticket():
+        raise PermissionDenied("Only the building commandant can change this ticket")
+
+    if new_status not in ALLOWED_STATUS_TRANSITION.get(ticket.status, ()):
+        raise ValidationError("This status transition is not allowed")
+
     comment = comment.strip()
+
     if new_status in CLOSED_STATUSES and not comment:
-        raise ValidationError("Для закрытия или отказа нужен комментарий.")
+        raise ValidationError("Comment is required to close or reject a ticket")
+
     ticket.status = new_status
-    ticket.closed_at = timezone.now() if new_status in CLOSED_STATUSES else None
+    ticket.closed_at = timezone.now if new_status in CLOSED_STATUSES else None
+
     ticket.save(update_fields=["status", "closed_at", "updated_at"])
+
     if comment:
-        # Comment validation and status changes commit or roll back together.
         TicketComment.objects.create(ticket=ticket, author=actor, text=comment)
+
+    transaction.on_commit(
+        partial(
+            notify_student_status_changed.delay,
+            ticket.pk,
+            new_status,
+        ),
+    )
+
+    return ticket
+
+@transaction.atomic
+def assign_ticket(*, ticket_id: int, actor: User, assigned_to: User):
+    ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
+
+    if not commandant_manages_ticket(actor, ticket):
+        raise PermissionDenied("Only the building commandant can assign this ticket.")
+
+    if assigned_to is not None and not assigned_to.is_active:
+        raise ValidationError("Assigned to inactive user.")
+
+    ticket.assigned_to = assigned_to
+    ticket.save(update_fields=["assigned_to", "updated_at"])
     return ticket
 
 

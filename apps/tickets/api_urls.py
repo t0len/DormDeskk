@@ -17,4 +17,14 @@ urlpatterns = [
         api_views.TicketCommentDetailView.as_view(),
         name="comment",
     ),
+    path(
+        "<int:ticket_id>/change-status/",
+        api_views.TicketStatusView.as_view(),
+        name="change-status",
+    ),
+    path(
+        "<int:ticket_id>/assign/",
+        api_views.TicketAssignmentView.as_view(),
+        name="assign",
+    ),
 ]
