@@ -1,9 +1,13 @@
 from pathlib import Path
 
 from apps.abstracts.constants import CACHE_KEY_PREFIX
+from settings.beat import collect_beat_schedule
 from settings.conf import (
     ALLOWED_HOSTS, 
+    CELERY_BROKER_URL,
+    CELERY_RESULT_BACKEND,
     DEBUG,
+    DEFAULT_FROM_EMAIL,
     REDIS_URL, 
     SECRET_KEY,
 )
@@ -90,6 +94,7 @@ LANGUAGES = [
 TIME_ZONE = "Asia/Almaty"
 USE_I18N = True
 USE_TZ = True
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": ("rest_framework.pagination.PageNumberPagination"),
@@ -108,13 +113,17 @@ CACHES = {
     }
 }
 
+CELERY_BROKER_URL = CELERY_BROKER_URL
+CELERY_RESULT_BACKEND = CELERY_RESULT_BACKEND
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
-CELERY_BEAT_SCHEDULE = {}
+CELERY_BEAT_SCHEDULE = collect_beat_schedule(PROJECT_APPS)
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = DEFAULT_FROM_EMAIL
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
