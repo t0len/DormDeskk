@@ -23,7 +23,7 @@ from apps.users.authentication import RedisTokenAuthentication
 from apps.users.constants import LOGIN_RATE_LIMIT, OTP_REQUEST_RATE_LIMIT
 from apps.users.exceptions import CacheUnavailableError
 from apps.users.models import StudentProfile, User
-from apps.users.pagination import UsersPagination
+from apps.users.pagination import UserPagination
 from apps.users.permissions import (
     CanManageStudentProfile,
     IsCommandant,
@@ -278,7 +278,7 @@ class UserListCreateAPIView(UsersAPIView):
     """Lists accounts and lets a commandant create one."""
 
     permission_classes = [IsCommandant]
-    pagination_class = UsersPagination
+    pagination_class = UserPagination
 
     def get(self, request: Request) -> Response:
         """Return a page of accounts."""
@@ -351,7 +351,7 @@ class StudentProfileListCreateAPIView(UsersAPIView):
     """Lists student profiles and lets a commandant create one."""
 
     permission_classes = [IsCommandant]
-    pagination_class = UsersPagination
+    pagination_class = UserPagination
 
     def get(self, request: Request) -> Response:
         """Return a page of student profiles."""

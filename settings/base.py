@@ -91,6 +91,12 @@ TIME_ZONE = "Asia/Almaty"
 USE_I18N = True
 USE_TZ = True
 
+REST_FRAMEWORK = {
+    "DEFAULT_PAGINATION_CLASS": ("rest_framework.pagination.PageNumberPagination"),
+    "PAGE_SIZE": 10,
+    "EXCEPTION_HANDLER:": "settings.api_exception.custom_exception_handler",
+}
+
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
