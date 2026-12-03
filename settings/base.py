@@ -2,13 +2,15 @@ from pathlib import Path
 from celery.schedules import crontab
 
 from apps.abstracts.constants import CACHE_KEY_PREFIX
+from settings.beat import collect_beat_schedule
 from settings.conf import (
     ALLOWED_HOSTS, 
-    DEBUG,
-    REDIS_URL, 
-    SECRET_KEY,
     CELERY_BROKER_URL,
     CELERY_RESULT_BACKEND,
+    DEBUG,
+    DEFAULT_FROM_EMAIL,
+    REDIS_URL, 
+    SECRET_KEY,
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -115,13 +117,16 @@ CACHES = {
     }
 }
 
+CELERY_BROKER_URL = CELERY_BROKER_URL
+CELERY_RESULT_BACKEND = CELERY_RESULT_BACKEND
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
-CELERY_BROKER_URL = CELERY_BROKER_URL
-CELERY_RESULT_BACKEND = CELERY_RESULT_BACKEND
+
 CELERY_BEAT_SCHEDULE = {
+    **collect_beat_schedule(PROJECT_APPS),
     "alert-out-of-service-beds-still-occupied": {
         "task": "apps.housing.tasks.alert_out_of_service_beds_still_occupied",
         "schedule": crontab(hour=9, minute=0),
@@ -133,6 +138,7 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = DEFAULT_FROM_EMAIL
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
