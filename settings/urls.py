@@ -11,7 +11,10 @@ admin.site.index_title = "Общежитие"
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    
     path("", include("apps.users.urls")),
+    path("api/v1/", include("settings.api_urls")),
+
     path("housing/", include("apps.housing.urls")),
     path("residency/", include("apps.residency.urls", namespace="residency")),
     path("tickets/", include("apps.tickets.urls")),
