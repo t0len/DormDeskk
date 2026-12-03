@@ -1,0 +1,287 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DormDesk Residency\n"
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: business.py:110 models.py:85
+msgid "A rejection reason is required."
+msgstr "A rejection reason is required."
+
+#: business.py:34 business.py:43
+msgid "Access denied."
+msgstr "Access denied."
+
+#: constants.py:13
+msgid "Active"
+msgstr "Active"
+
+#: models.py:119
+msgid "Actual end date"
+msgstr "Actual end date"
+
+#: models.py:112 models.py:201
+msgid "Application"
+msgstr "Application"
+
+#: models.py:216
+msgid "Application status log"
+msgstr "Application status log"
+
+#: models.py:217
+msgid "Application status logs"
+msgstr "Application status logs"
+
+#: serializers.py:48
+msgid "Applications can only be submitted to active buildings."
+msgstr "Applications can only be submitted to active buildings."
+
+#: admin.py:30
+msgid "Approve selected applications"
+msgstr "Approve selected applications"
+
+#: constants.py:7
+msgid "Approved"
+msgstr "Approved"
+
+#: models.py:104
+msgid "Bed"
+msgstr "Bed"
+
+#: constants.py:9
+msgid "Cancelled by student"
+msgstr "Cancelled by student"
+
+#: models.py:212
+msgid "Changed by"
+msgstr "Changed by"
+
+#: models.py:37
+msgid "Comment"
+msgstr "Comment"
+
+#: tasks.py:78
+msgid "Dormitory residency completed"
+msgstr "Dormitory residency completed"
+
+#: constants.py:18
+msgid "Double room"
+msgstr "Double room"
+
+#: constants.py:14
+msgid "Ended"
+msgstr "Ended"
+
+#: models.py:63
+msgid "Housing application"
+msgstr "Housing application"
+
+#: tasks.py:31
+msgid "Housing application approved"
+msgstr "Housing application approved"
+
+#: tasks.py:39
+msgid "Housing application rejected"
+msgstr "Housing application rejected"
+
+#: models.py:64
+msgid "Housing applications"
+msgstr "Housing applications"
+
+#: business.py:186
+msgid "Invalid residency date range."
+msgstr "Invalid residency date range."
+
+#: admin.py:76
+msgid "Move out selected students"
+msgstr "Move out selected students"
+
+#: models.py:207
+msgid "New status"
+msgstr "New status"
+
+#: api_views.py:293
+msgid "No active residency found."
+msgstr "No active residency found."
+
+#: models.py:204
+msgid "Old status"
+msgstr "Old status"
+
+#: business.py:221
+msgid "Only active residencies can be ended."
+msgstr "Only active residencies can be ended."
+
+#: business.py:147
+msgid "Only approved applications can receive a bed."
+msgstr "Only approved applications can receive a bed."
+
+#: views.py:46
+msgid "Only pending applications can be cancelled."
+msgstr "Only pending applications can be cancelled."
+
+#: business.py:25
+msgid "Only pending applications can be processed."
+msgstr "Only pending applications can be processed."
+
+#: serializers.py:76
+msgid "Only pending applications can be updated."
+msgstr "Only pending applications can be updated."
+
+#: tasks.py:121
+msgid "Overdue dormitory residency"
+msgstr "Overdue dormitory residency"
+
+#: constants.py:6
+msgid "Pending"
+msgstr "Pending"
+
+#: models.py:116
+msgid "Planned end date"
+msgstr "Planned end date"
+
+#: models.py:30
+msgid "Preferred building"
+msgstr "Preferred building"
+
+#: models.py:35
+msgid "Preferred room type"
+msgstr "Preferred room type"
+
+#: constants.py:20
+msgid "Quad room"
+msgstr "Quad room"
+
+#: admin.py:47
+msgid "Reject selected applications"
+msgstr "Reject selected applications"
+
+#: constants.py:8
+msgid "Rejected"
+msgstr "Rejected"
+
+#: admin.py:55
+msgid "Rejected by the commandant through the admin panel."
+msgstr "Rejected by the commandant through the admin panel."
+
+#: models.py:59
+msgid "Rejection reason"
+msgstr "Rejection reason"
+
+#: models.py:130
+msgid "Residencies"
+msgstr "Residencies"
+
+#: models.py:129
+msgid "Residency"
+msgstr "Residency"
+
+#: models.py:125
+msgid "Residency status"
+msgstr "Residency status"
+
+#: models.py:55
+msgid "Review date"
+msgstr "Review date"
+
+#: models.py:50
+msgid "Reviewed by"
+msgstr "Reviewed by"
+
+#: models.py:114
+msgid "Start date"
+msgstr "Start date"
+
+#: models.py:42
+msgid "Status"
+msgstr "Status"
+
+#: models.py:24 models.py:98
+msgid "Student"
+msgstr "Student"
+
+#: tasks.py:122
+msgid ""
+"Student %(student)s has an overdue residency in %(building)s. Planned end "
+"date: %(date)s."
+msgstr ""
+"Student %(student)s has an overdue residency in %(building)s. Planned end "
+"date: %(date)s."
+
+#: business.py:226
+msgid "The actual end date cannot be before the start date."
+msgstr "The actual end date cannot be before the start date."
+
+#: models.py:186
+msgid "The actual end date is required when moving out."
+msgstr "The actual end date is required when moving out."
+
+#: models.py:179
+msgid "The bed has an overlapping active residency."
+msgstr "The bed has an overlapping active residency."
+
+#: business.py:171
+msgid "The bed must belong to the requested building."
+msgstr "The bed must belong to the requested building."
+
+#: business.py:175
+msgid "The building is not active."
+msgstr "The building is not active."
+
+#: business.py:234
+msgid "The move-out date cannot be in the future."
+msgstr "The move-out date cannot be in the future."
+
+#: models.py:147 serializers.py:135
+msgid "The planned end date must be after the start date."
+msgstr "The planned end date must be after the start date."
+
+#: business.py:182
+msgid "The room type does not match the application."
+msgstr "The room type does not match the application."
+
+#: business.py:193
+msgid "The selected bed already has an active residency."
+msgstr "The selected bed already has an active residency."
+
+#: business.py:163
+msgid "The selected bed does not exist."
+msgstr "The selected bed does not exist."
+
+#: business.py:178 models.py:165
+msgid "The selected bed is unavailable."
+msgstr "The selected bed is unavailable."
+
+#: business.py:158 models.py:157
+msgid "The student already has an active residency."
+msgstr "The student already has an active residency."
+
+#: business.py:152
+msgid "This application already has a residency."
+msgstr "This application already has a residency."
+
+#: constants.py:19
+msgid "Triple room"
+msgstr "Triple room"
+
+#: models.py:78 serializers.py:60
+msgid "You already have a pending housing application."
+msgstr "You already have a pending housing application."
+
+#: views.py:44
+msgid "You cannot cancel another student's application."
+msgstr "You cannot cancel another student's application."
+
+#: tasks.py:79
+msgid "Your dormitory residency ended on %(date)s."
+msgstr "Your dormitory residency ended on %(date)s."
+
+#: tasks.py:32
+msgid "Your housing application for %(building)s has been approved."
+msgstr "Your housing application for %(building)s has been approved."
+
+#: tasks.py:40
+msgid "Your housing application has been rejected. Reason: %(reason)s"
+msgstr "Your housing application has been rejected. Reason: %(reason)s"
