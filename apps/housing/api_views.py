@@ -1,0 +1,299 @@
+from django.utils.translation import gettext_lazy as _
+from django.db.models import Q, Count
+
+from rest_framework import viewsets, status
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import action
+
+from apps.housing.models import Building, Floor, Room, Bed
+from apps.housing.serializers import (
+    BuildingSerializer,
+    FloorSerializer,
+    RoomSerializer,
+    BedSerializer
+)
+from apps.residency.models import Residency
+from apps.residency.constants import ResidencyStatus
+from apps.housing.constants import BedState
+from apps.users.models import User
+from apps.housing.serializers import AvailableBedsSerializer, BuildingOccupancySerializer
+from apps.housing.permissions import IsBuildingCommandant, IsBuildingSecurity
+from apps.housing.tasks import (notify_commandant_bed_out_of_service, rebuild_building_occupancy)
+from apps.abstracts.rate_limit import rate_limit
+
+
+class HousingBaseViewSet(viewsets.ModelViewSet):
+    def get_queryset(self):
+        queryset = self.queryset
+        user = self.request.user
+
+
+        if user.role == User.Role.COMMANDANT:
+            if self.basename == "building":
+                return queryset.filter(commandant = user)
+
+            if self.basename == "floor":
+                return queryset.filter(building__commandant = user)
+
+            if self.basename == "room":
+                return queryset.filter(floor__building__commandant = user)
+
+            if self.basename == "bed":
+                return queryset.filter(room__floor__building__commandant = user)
+
+        elif user.role == User.Role.SECURITY:
+            if self.basename == "building":
+                return queryset.filter(security = user)
+
+            if self.basename == "floor":
+                return queryset.filter(building__security = user)
+
+            if self.basename == "room":
+                return queryset.filter(floor__building__security = user)
+
+            if self.basename == "bed":
+                return queryset.filter(room__floor__building__security = user)
+
+        elif user.role == User.Role.STUDENT:
+            return queryset
+
+        return queryset.none()
+    
+            
+    def get_permissions(self):
+        if self.request.method in ("GET", "HEAD", "OPTIONS"):
+            return [IsAuthenticated()]
+        return [IsAuthenticated(), IsBuildingCommandant()]
+
+    def has_residence(self, obj ):
+        if self.basename == "floor":
+            return Residency.objects.filter(
+                bed__room__floor=obj,
+            ).exists()
+
+        if self.basename == "room":
+            return Residency.objects.filter(
+                bed__room=obj,
+            ).exists()
+        return False
+
+
+class BuildingViewSet(HousingBaseViewSet):
+    queryset = Building.objects.all()
+    serializer_class = BuildingSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(commandant=self.request.user)
+
+    def destroy(self, request, *args, **kwargs):
+        building = self.get_object()
+
+        has_rooms = building.floors.filter(
+            rooms__isnull=False
+        ).exists()
+
+        has_residencies = Residency.objects.filter(
+            bed__room__floor__building=building,
+        ).exists()
+
+        if has_rooms or has_residencies:
+            building.is_active = False
+            building.save(update_fields = ["is_active"])
+
+            return Response(
+                {"detail": _("Building has associated rooms or residencies. It has been deactivated instead of deleted.")},
+            )
+
+        building.delete()
+
+    @action(detail=True, methods=["get"], url_path="occupancy")
+    def occupancy(self, request, pk=None):
+        building = self.get_object()
+
+        total_beds = Bed.objects.filter(
+            room__floor__building=building,
+        ).count()
+
+        out_of_service_beds = Bed.objects.filter(
+            room__floor__building=building,
+            state=BedState.OUT_OF_SERVICE,
+        ).count()
+
+        occupied_beds_ids = Residency.objects.filter(
+            status = ResidencyStatus.ACTIVE,
+            bed__room__floor__building = building,
+        ).values_list("bed_id", flat = True).distinct()
+
+        occupied_beds = Bed.objects.filter(
+            id__in = occupied_beds_ids,
+            state = BedState.NORMAL
+        ).count()
+
+        free_beds = Bed.objects.filter(
+            room__floor__building = building,
+            state = BedState.NORMAL
+        ).exclude(
+            id__in = occupied_beds_ids 
+        ).count()
+
+        data = {
+            "building_id": building.id,
+            "building_name": building.name,
+            "total_beds": total_beds,
+            "occupied_beds": occupied_beds,
+            "free_beds": free_beds,
+            "out_of_service_beds": out_of_service_beds,
+        }
+
+        serializer = BuildingOccupancySerializer(data)
+        return Response(serializer.data)
+
+class FloorViewSet(HousingBaseViewSet):
+    queryset = Floor.objects.select_related("building").all()
+    serializer_class = FloorSerializer
+
+    def destroy(self, request, *args, **kwargs):
+        obj = self.get_object()
+
+        if self.has_residencies(obj):
+            return Response(
+                {"detail": _("Object has associated residencies and cannot be deleted.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        obj.delete()
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+class RoomViewSet(HousingBaseViewSet):
+    queryset = Room.objects.select_related("floor__building").all()
+    serializer_class = RoomSerializer
+
+    def destroy(self, request, *args, **kwargs):
+            obj = self.get_object()
+    
+            if self.has_residencies(obj):
+                return Response(
+                    {"detail": _("Object has associated residencies and cannot be deleted.")},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+    
+            obj.delete()
+    
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class BedViewSet(HousingBaseViewSet):
+    queryset = Bed.objects.select_related("room__floor__building").all()
+    serializer_class = BedSerializer
+
+    def update_occupancy_cache(self, bed):
+        building_id = bed.room.floor.building_id
+        rebuild_building_occupancy.delay(building_id)
+
+    def perform_create(self, serializer):
+        bed = serializer.save()
+        self.update_occupancy_cache(bed)
+
+    def perform_update(self, serializer):
+        bed = serializer.save()
+        self.update_occupancy_cache(bed)
+
+    def destroy(self, request, *args, **kwargs):
+        bed = self.get_object()
+        building_id = bed.room.floor.building_id
+
+        active_residency = bed.residencies.filter(
+            status=ResidencyStatus.ACTIVE,
+        ).exists()
+
+        if active_residency:
+            bed.state = BedState.OUT_OF_SERVICE
+            bed.save(update_fields=["state"])
+
+            rebuild_building_occupancy.delay(building_id)
+
+            return Response(
+                {"detail": _("Bed is occupied")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        bed.delete()
+        rebuild_building_occupancy.delay(building_id)
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=False, methods=["get"], url_path="available")
+    @rate_limit(scope="ip", limit=10, per="minute")
+    def available_beds(self, request):
+        filters = AvailableBedsSerializer(data=request.query_params)
+        filters.is_valid(raise_exception=True)
+
+        data = filters.validated_data
+        selected_date = data["date"]
+
+        beds = self.get_queryset().filter(
+            state = BedState.NORMAL
+        )
+
+        if "building" in data:
+            beds = beds.filter(room__floor__building_id=data["building"])
+
+        if "room_type" in data:
+            beds = beds.filter(room__room_type=data["room_type"])
+
+        if "gender" in data:
+            beds = beds.filter(room__gender=data["gender"])
+
+        occupied_bed_ids = Residency.objects.filter(
+            status = ResidencyStatus.ACTIVE,
+            start_date__lte = selected_date,
+        ).filter(
+            Q(actual_end_date__isnull = True)
+            | Q(actual_end_date__gt = selected_date)
+        ).values_list("bed_id", flat = True)
+
+        beds = beds.exclude(
+            id__in = occupied_bed_ids
+        ).distinct()
+
+        page = self.paginate_queryset(beds)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many = True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(beds, many = True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=["post"], url_path="take-out-of-service")
+    def take_out_of_service(self, request, pk=None):
+        bed = self.get_object()
+        bed.state = BedState.OUT_OF_SERVICE
+        bed.save()
+        rebuild_building_occupancy.delay(bed.room.floor.building_id)
+
+        active_residency = bed.residencies.filter(
+            status = ResidencyStatus.ACTIVE
+        ).exists()
+        if active_residency:
+            notify_commandant_bed_out_of_service.delay(bed.id)
+
+        return Response({
+            "success":True,
+            "message": _("Bed has been taken out of service."),
+            "has_active_residency": active_residency,
+        })
+
+    @action(detail=True, methods=["post"], url_path="restore")
+    def restore(self, request, pk =None):
+        bed = self.get_object()
+        bed.state = BedState.NORMAL
+        bed.save()
+        rebuild_building_occupancy.delay(bed.room.floor.building_id)
+
+        return Response({
+            "success": True,
+            "message": _("Bed has been restored."),
+        })

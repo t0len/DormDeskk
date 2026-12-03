@@ -61,7 +61,7 @@ class StudentSelfProfileSerializer(serializers.ModelSerializer[StudentProfile]):
         fields = ("id", "student_number", "faculty", "group", "course")
         read_only_fields = ("id", "student_number", "faculty")
 
-class UserSeriaziler(serializers.ModelSerializer[User]):
+class UserSerializer(serializers.ModelSerializer[User]):
 
     student_profile = StudentProfileSerializer(read_only=True)
 
