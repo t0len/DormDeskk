@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.conf.urls import include, path
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
@@ -14,6 +13,7 @@ urlpatterns = [
     path("housing/", include("apps.housing.urls")),
     path("residency/", include("apps.residency.urls", namespace="residency")),
     path("tickets/", include("apps.tickets.urls")),
+    path("api/v1/tickets/", include("apps.tickets.api_urls")),
     path("passes/", include("apps.passes.urls")),
 ]
 

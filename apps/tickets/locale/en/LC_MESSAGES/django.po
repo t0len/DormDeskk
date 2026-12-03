@@ -1,0 +1,411 @@
+# DormDesk Tickets translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: DormDesk Tickets\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 21:01+0500\n"
+"PO-Revision-Date: 2026-12-03 21:00+0500\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: admin.py:23
+msgid "New staff comment"
+msgstr "New staff comment"
+
+#: admin.py:27
+msgid "The current commandant will be listed as the author."
+msgstr "The current commandant will be listed as the author."
+
+#: admin.py:49 services.py:121
+msgid "Select an active user."
+msgstr "Select an active user."
+
+#: admin.py:171
+#, python-format
+msgid "Ticket #%(id)s: %(errors)s"
+msgstr "Ticket #%(id)s: %(errors)s"
+
+#: admin.py:180
+#, python-format
+msgid "Tickets updated: %(count)s."
+msgstr "Tickets updated: %(count)s."
+
+#: admin.py:213
+msgid "Take into work"
+msgstr "Take into work"
+
+#: admin.py:221
+msgid "Complete with a comment"
+msgstr "Complete with a comment"
+
+#: admin.py:232
+msgid "Complete tickets"
+msgstr "Complete tickets"
+
+#: admin.py:235
+msgid "Reject with a reason"
+msgstr "Reject with a reason"
+
+#: admin.py:246
+msgid "Reject tickets"
+msgstr "Reject tickets"
+
+#: apps.py:8
+msgid "Repairs"
+msgstr "Repairs"
+
+#: constants.py:10
+msgid "Plumbing"
+msgstr "Plumbing"
+
+#: constants.py:11
+msgid "Electrical"
+msgstr "Electrical"
+
+#: constants.py:12
+msgid "Furniture"
+msgstr "Furniture"
+
+#: constants.py:13
+msgid "Internet"
+msgstr "Internet"
+
+#: constants.py:14
+msgid "Other"
+msgstr "Other"
+
+#: constants.py:18
+msgid "Low"
+msgstr "Low"
+
+#: constants.py:19
+msgid "Medium"
+msgstr "Medium"
+
+#: constants.py:20
+msgid "High"
+msgstr "High"
+
+#: constants.py:24
+msgid "New"
+msgstr "New"
+
+#: constants.py:25
+msgid "In progress"
+msgstr "In progress"
+
+#: constants.py:26
+msgid "Completed"
+msgstr "Completed"
+
+#: constants.py:27
+msgid "Rejected"
+msgstr "Rejected"
+
+#: forms.py:24
+msgid "Comment"
+msgstr "Comment"
+
+#: forms.py:28
+msgid "Enter a comment to close or reject the ticket."
+msgstr "Enter a comment to close or reject the ticket."
+
+#: models.py:31
+msgid "residency"
+msgstr "residency"
+
+#: models.py:37 models.py:142
+msgid "author"
+msgstr "author"
+
+#: models.py:40
+msgid "category"
+msgstr "category"
+
+#: models.py:44
+msgid "title"
+msgstr "title"
+
+#: models.py:45
+msgid "description"
+msgstr "description"
+
+#: models.py:46
+msgid "photo"
+msgstr "photo"
+
+#: models.py:48
+msgid "priority"
+msgstr "priority"
+
+#: models.py:54
+msgid "status"
+msgstr "status"
+
+#: models.py:63
+msgid "assignee"
+msgstr "assignee"
+
+#: models.py:67
+msgid "closure date"
+msgstr "closure date"
+
+#: models.py:68
+msgid "escalation time"
+msgstr "escalation time"
+
+#: models.py:71
+msgid "repair ticket"
+msgstr "repair ticket"
+
+#: models.py:72
+msgid "repair tickets"
+msgstr "repair tickets"
+
+#: models.py:84
+msgid "Enter a title."
+msgstr "Enter a title."
+
+#: models.py:86
+msgid "Enter a description."
+msgstr "Enter a description."
+
+#: models.py:90
+msgid "Only a student can be the ticket author."
+msgstr "Only a student can be the ticket author."
+
+#: models.py:94
+msgid "The residency must belong to the ticket author."
+msgstr "The residency must belong to the ticket author."
+
+#: models.py:103 services.py:47
+msgid "An active residency is required."
+msgstr "An active residency is required."
+
+#: models.py:105
+msgid "The selected author or residency does not exist."
+msgstr "The selected author or residency does not exist."
+
+#: models.py:108
+msgid "A new ticket must have status New."
+msgstr "A new ticket must have status New."
+
+#: models.py:114
+msgid "The author and residency cannot be changed."
+msgstr "The author and residency cannot be changed."
+
+#: models.py:118 services.py:87
+msgid "This status transition is not allowed."
+msgstr "This status transition is not allowed."
+
+#: models.py:120
+msgid "A closed ticket must have a closure date."
+msgstr "A closed ticket must have a closure date."
+
+#: models.py:122
+msgid "An open ticket cannot have a closure date."
+msgstr "An open ticket cannot have a closure date."
+
+#: models.py:136
+msgid "ticket"
+msgstr "ticket"
+
+#: models.py:145
+msgid "text"
+msgstr "text"
+
+#: models.py:151
+msgid "ticket comment"
+msgstr "ticket comment"
+
+#: models.py:152
+msgid "ticket comments"
+msgstr "ticket comments"
+
+#: models.py:156
+#, python-format
+msgid "Comment on ticket #%(id)s: %(text)s"
+msgstr "Comment on ticket #%(id)s: %(text)s"
+
+#: models.py:165
+msgid "A comment cannot be empty."
+msgstr "A comment cannot be empty."
+
+#: models.py:170
+msgid "You cannot comment on another student's ticket."
+msgstr "You cannot comment on another student's ticket."
+
+#: models.py:172
+msgid "You cannot comment on a closed ticket."
+msgstr "You cannot comment on a closed ticket."
+
+#: models.py:174
+msgid "Only students and commandants can comment."
+msgstr "Only students and commandants can comment."
+
+#: models.py:176
+msgid "The author or ticket does not exist."
+msgstr "The author or ticket does not exist."
+
+#: services.py:44
+msgid "Only a student can create a ticket."
+msgstr "Only a student can create a ticket."
+
+#: services.py:67 services.py:69
+msgid "You cannot comment on this ticket."
+msgstr "You cannot comment on this ticket."
+
+#: services.py:84
+msgid "Only the building commandant can change this ticket."
+msgstr "Only the building commandant can change this ticket."
+
+#: services.py:92
+msgid "A comment is required to close or reject a ticket."
+msgstr "A comment is required to close or reject a ticket."
+
+#: services.py:118
+msgid "Only the building commandant can assign this ticket."
+msgstr "Only the building commandant can assign this ticket."
+
+#: services.py:163
+msgid "You can edit only your own tickets."
+msgstr "You can edit only your own tickets."
+
+#: services.py:166
+msgid "Closed tickets cannot be edited."
+msgstr "Closed tickets cannot be edited."
+
+#: services.py:186 services.py:193
+msgid "You cannot modify this comment."
+msgstr "You cannot modify this comment."
+
+#: tasks.py:31
+msgid "Ticket escalated"
+msgstr "Ticket escalated"
+
+#: tasks.py:31 templates/tickets/create.html:3 templates/tickets/create.html:6
+msgid "New repair ticket"
+msgstr "New repair ticket"
+
+#: tasks.py:32
+#, python-format
+msgid "Ticket #%(id)s: %(title)s"
+msgstr "Ticket #%(id)s: %(title)s"
+
+#: tasks.py:55
+#, python-format
+msgid "Ticket #%(id)s changed to %(status)s."
+msgstr "Ticket #%(id)s changed to %(status)s."
+
+#: tasks.py:61
+msgid "Repair ticket status changed"
+msgstr "Repair ticket status changed"
+
+#: templates/admin/tickets/status_action.html:4
+msgid "Selected tickets:"
+msgstr "Selected tickets:"
+
+#: templates/admin/tickets/status_action.html:15
+msgid "Confirm"
+msgstr "Confirm"
+
+#: templates/admin/tickets/status_action.html:16
+msgid "Cancel"
+msgstr "Cancel"
+
+#: templates/tickets/create.html:11
+msgid "Submit ticket"
+msgstr "Submit ticket"
+
+#: templates/tickets/create.html:14
+msgid "You can submit a repair ticket only after moving in."
+msgstr "You can submit a repair ticket only after moving in."
+
+#: templates/tickets/create.html:16
+msgid "Back to my tickets"
+msgstr "Back to my tickets"
+
+#: templates/tickets/detail.html:3
+#, python-format
+msgid "Ticket #%(ticket_id)s"
+msgstr "Ticket #%(ticket_id)s"
+
+#: templates/tickets/detail.html:6
+msgid "All my tickets"
+msgstr "All my tickets"
+
+#: templates/tickets/detail.html:8 templates/tickets/list.html:14
+msgid "Priority:"
+msgstr "Priority:"
+
+#: templates/tickets/detail.html:9
+#, python-format
+msgid "Room %(room_number)s"
+msgstr "Room %(room_number)s"
+
+#: templates/tickets/detail.html:12
+msgid "Open photo"
+msgstr "Open photo"
+
+#: templates/tickets/detail.html:13
+msgid "Ticket photo"
+msgstr "Ticket photo"
+
+#: templates/tickets/detail.html:15
+msgid "Assignee:"
+msgstr "Assignee:"
+
+#: templates/tickets/detail.html:16
+msgid "Created:"
+msgstr "Created:"
+
+#: templates/tickets/detail.html:16
+msgid "Closed:"
+msgstr "Closed:"
+
+#: templates/tickets/detail.html:18
+msgid "Comments"
+msgstr "Comments"
+
+#: templates/tickets/detail.html:26
+msgid "No comments yet."
+msgstr "No comments yet."
+
+#: templates/tickets/detail.html:30
+msgid "Add a comment"
+msgstr "Add a comment"
+
+#: templates/tickets/detail.html:34
+msgid "Send"
+msgstr "Send"
+
+#: templates/tickets/detail.html:38
+msgid "This ticket is closed. New comments are unavailable."
+msgstr "This ticket is closed. New comments are unavailable."
+
+#: templates/tickets/list.html:3 templates/tickets/list.html:5
+msgid "My repair tickets"
+msgstr "My repair tickets"
+
+#: templates/tickets/list.html:7
+msgid "Create a ticket"
+msgstr "Create a ticket"
+
+#: templates/tickets/list.html:9
+msgid ""
+"You can submit a repair ticket after moving in. Your ticket history appears "
+"here."
+msgstr ""
+"You can submit a repair ticket after moving in. Your ticket history appears "
+"here."
+
+#: templates/tickets/list.html:18
+msgid "No repair tickets yet."
+msgstr "No repair tickets yet."
+
+#: views.py:24
+msgid "This section is for students only."
+msgstr "This section is for students only."

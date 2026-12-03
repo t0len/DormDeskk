@@ -1,6 +1,15 @@
 from pathlib import Path
 
-from settings.conf import ALLOWED_HOSTS, DEBUG, SECRET_KEY
+from apps.abstracts.constants import CACHE_KEY_PREFIX
+from settings.conf import (
+    ALLOWED_HOSTS,
+    CELERY_BROKER_URL,
+    CELERY_RESULT_BACKEND,
+    DEBUG,
+    DEFAULT_FROM_EMAIL,
+    REDIS_URL,
+    SECRET_KEY,
+)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -18,6 +27,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
     "apps.abstracts",
     "apps.users",
     "apps.housing",
@@ -73,6 +83,21 @@ LANGUAGE_CODE = "ru-ru"
 TIME_ZONE = "Asia/Almaty"
 USE_I18N = True
 USE_TZ = True
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": REDIS_URL,
+        "KEY_PREFIX": CACHE_KEY_PREFIX,
+        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+    },
+}
+
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {}
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]

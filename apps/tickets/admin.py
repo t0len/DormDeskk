@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
+from django.utils.translation import gettext, gettext_lazy as _
 
 from apps.tickets.constants import (
     TICKET_COMMENT_MAXIMUM_LENGTH,
@@ -19,11 +20,11 @@ from apps.users.services import is_commandant
 
 class TicketAdminForm(forms.ModelForm):
     new_comment = forms.CharField(
-        label="Новый служебный комментарий",
+        label=_("New staff comment"),
         widget=forms.Textarea(attrs={"rows": 4}),
         required=False,
         max_length=TICKET_COMMENT_MAXIMUM_LENGTH,
-        help_text="Автором будет текущий комендант.",
+        help_text=_("The current commandant will be listed as the author."),
     )
 
     class Meta:
@@ -38,14 +39,14 @@ class TicketAdminForm(forms.ModelForm):
         ]
 
     def clean_assigned_to(self):
-        assignee = self.cleaned_date["assigned_to"]
+        assignee = self.cleaned_data["assigned_to"]
 
-        if(
+        if (
             assignee is not None
             and assignee.pk != self.instance.assigned_to_id
             and not assignee.is_active
         ):
-            raise forms.ValidationError("Select an active user.")
+            raise forms.ValidationError(gettext("Select an active user."))
 
         return assignee
 
@@ -124,20 +125,6 @@ class TicketAdmin(admin.ModelAdmin):
     def has_module_permission(self, request: HttpRequest) -> bool:
         return is_commandant(request.user)
 
-    def has_view_permission(
-        self,
-        request: HttpRequest,
-        obj: Ticket | None = None,
-    ) -> bool:
-        return is_commandant(request.user)
-
-    def has_change_permission(
-        self,
-        request: HttpRequest,
-        obj: Ticket | None = None,
-    ) -> bool:
-        return is_commandant(request.user)
-
     def has_add_permission(self, request: HttpRequest) -> bool:
         return False
 
@@ -181,14 +168,17 @@ class TicketAdmin(admin.ModelAdmin):
             except ValidationError as error:
                 self.message_user(
                     request,
-                    f"Заявка №{ticket.pk}: {' '.join(error.messages)}",
-                    messages.ERROR,
+                    gettext("Ticket #%(id)s: %(errors)s")
+                    % {"id": ticket.pk, "errors": " ".join(error.messages)},
+                    level=messages.ERROR,
                 )
             else:
                 updated += 1
         if updated:
             self.message_user(
-                request, f"Обновлено заявок: {updated}.", messages.SUCCESS
+                request,
+                gettext("Tickets updated: %(count)s.") % {"count": updated},
+                level=messages.SUCCESS,
             )
 
     def _close_with_comment(
@@ -220,7 +210,7 @@ class TicketAdmin(admin.ModelAdmin):
         }
         return TemplateResponse(request, "admin/tickets/status_action.html", context)
 
-    @admin.action(description="Взять в работу", permissions=["change"])
+    @admin.action(description=_("Take into work"), permissions=["change"])
     def take_in_work(
         self,
         request: HttpRequest,
@@ -228,7 +218,7 @@ class TicketAdmin(admin.ModelAdmin):
     ) -> None:
         self._apply_status(request, queryset, TicketStatus.IN_PROGRESS)
 
-    @admin.action(description="Завершить с комментарием", permissions=["change"])
+    @admin.action(description=_("Complete with a comment"), permissions=["change"])
     def complete_ticket(
         self,
         request: HttpRequest,
@@ -239,10 +229,10 @@ class TicketAdmin(admin.ModelAdmin):
             queryset,
             new_status=TicketStatus.DONE,
             action="complete_ticket",
-            title="Завершить заявки",
+            title=_("Complete tickets"),
         )
 
-    @admin.action(description="Отклонить с причиной", permissions=["change"])
+    @admin.action(description=_("Reject with a reason"), permissions=["change"])
     def reject_ticket(
         self,
         request: HttpRequest,
@@ -253,7 +243,7 @@ class TicketAdmin(admin.ModelAdmin):
             queryset,
             new_status=TicketStatus.REJECTED,
             action="reject_ticket",
-            title="Отклонить заявки",
+            title=_("Reject tickets"),
         )
 
     def get_queryset(self, request):
@@ -268,7 +258,7 @@ class TicketAdmin(admin.ModelAdmin):
     def has_view_permission(self, request, obj=None):
         if obj is None:
             return is_commandant(request.user)
-        
+
         return commandant_manages_ticket(request.user, obj)
 
     def has_change_permission(self, request, obj=None):

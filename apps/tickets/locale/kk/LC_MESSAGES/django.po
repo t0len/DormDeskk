@@ -1,0 +1,411 @@
+# DormDesk Tickets translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: DormDesk Tickets\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 21:01+0500\n"
+"PO-Revision-Date: 2026-12-03 21:00+0500\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: admin.py:23
+msgid "New staff comment"
+msgstr "Жаңа қызметтік түсініктеме"
+
+#: admin.py:27
+msgid "The current commandant will be listed as the author."
+msgstr "Автор ретінде осы комендант көрсетіледі."
+
+#: admin.py:49 services.py:121
+msgid "Select an active user."
+msgstr "Белсенді пайдаланушыны таңдаңыз."
+
+#: admin.py:171
+#, python-format
+msgid "Ticket #%(id)s: %(errors)s"
+msgstr "№%(id)s өтінім: %(errors)s"
+
+#: admin.py:180
+#, python-format
+msgid "Tickets updated: %(count)s."
+msgstr "Жаңартылған өтінімдер саны: %(count)s."
+
+#: admin.py:213
+msgid "Take into work"
+msgstr "Жұмысқа алу"
+
+#: admin.py:221
+msgid "Complete with a comment"
+msgstr "Түсініктемемен аяқтау"
+
+#: admin.py:232
+msgid "Complete tickets"
+msgstr "Өтінімдерді аяқтау"
+
+#: admin.py:235
+msgid "Reject with a reason"
+msgstr "Себебін көрсетіп қабылдамау"
+
+#: admin.py:246
+msgid "Reject tickets"
+msgstr "Өтінімдерді қабылдамау"
+
+#: apps.py:8
+msgid "Repairs"
+msgstr "Жөндеу"
+
+#: constants.py:10
+msgid "Plumbing"
+msgstr "Сантехника"
+
+#: constants.py:11
+msgid "Electrical"
+msgstr "Электр жабдығы"
+
+#: constants.py:12
+msgid "Furniture"
+msgstr "Жиһаз"
+
+#: constants.py:13
+msgid "Internet"
+msgstr "Интернет"
+
+#: constants.py:14
+msgid "Other"
+msgstr "Басқа"
+
+#: constants.py:18
+msgid "Low"
+msgstr "Төмен"
+
+#: constants.py:19
+msgid "Medium"
+msgstr "Орташа"
+
+#: constants.py:20
+msgid "High"
+msgstr "Жоғары"
+
+#: constants.py:24
+msgid "New"
+msgstr "Жаңа"
+
+#: constants.py:25
+msgid "In progress"
+msgstr "Орындалуда"
+
+#: constants.py:26
+msgid "Completed"
+msgstr "Аяқталды"
+
+#: constants.py:27
+msgid "Rejected"
+msgstr "Қабылданбады"
+
+#: forms.py:24
+msgid "Comment"
+msgstr "Түсініктеме"
+
+#: forms.py:28
+msgid "Enter a comment to close or reject the ticket."
+msgstr "Өтінімді жабу немесе қабылдамау үшін түсініктеме енгізіңіз."
+
+#: models.py:31
+msgid "residency"
+msgstr "қоныстану"
+
+#: models.py:37 models.py:142
+msgid "author"
+msgstr "автор"
+
+#: models.py:40
+msgid "category"
+msgstr "санат"
+
+#: models.py:44
+msgid "title"
+msgstr "тақырып"
+
+#: models.py:45
+msgid "description"
+msgstr "сипаттама"
+
+#: models.py:46
+msgid "photo"
+msgstr "фотосурет"
+
+#: models.py:48
+msgid "priority"
+msgstr "басымдық"
+
+#: models.py:54
+msgid "status"
+msgstr "мәртебе"
+
+#: models.py:63
+msgid "assignee"
+msgstr "орындаушы"
+
+#: models.py:67
+msgid "closure date"
+msgstr "жабылған күні"
+
+#: models.py:68
+msgid "escalation time"
+msgstr "басымдық арттырылған уақыт"
+
+#: models.py:71
+msgid "repair ticket"
+msgstr "жөндеу өтінімі"
+
+#: models.py:72
+msgid "repair tickets"
+msgstr "жөндеу өтінімдері"
+
+#: models.py:84
+msgid "Enter a title."
+msgstr "Тақырыпты енгізіңіз."
+
+#: models.py:86
+msgid "Enter a description."
+msgstr "Сипаттаманы енгізіңіз."
+
+#: models.py:90
+msgid "Only a student can be the ticket author."
+msgstr "Өтінімнің авторы тек студент бола алады."
+
+#: models.py:94
+msgid "The residency must belong to the ticket author."
+msgstr "Қоныстану жазбасы өтінім авторына тиесілі болуы керек."
+
+#: models.py:103 services.py:47
+msgid "An active residency is required."
+msgstr "Жатақханада белсенді қоныстану жазбасы қажет."
+
+#: models.py:105
+msgid "The selected author or residency does not exist."
+msgstr "Таңдалған автор немесе қоныстану жазбасы табылмады."
+
+#: models.py:108
+msgid "A new ticket must have status New."
+msgstr "Жаңа өтінімнің мәртебесі «Жаңа» болуы керек."
+
+#: models.py:114
+msgid "The author and residency cannot be changed."
+msgstr "Авторды немесе қоныстану жазбасын өзгертуге болмайды."
+
+#: models.py:118 services.py:87
+msgid "This status transition is not allowed."
+msgstr "Мәртебені бұлай өзгертуге болмайды."
+
+#: models.py:120
+msgid "A closed ticket must have a closure date."
+msgstr "Жабылған өтінімде жабылу күні көрсетілуі керек."
+
+#: models.py:122
+msgid "An open ticket cannot have a closure date."
+msgstr "Ашық өтінімде жабылу күні көрсетілмейді."
+
+#: models.py:136
+msgid "ticket"
+msgstr "өтінім"
+
+#: models.py:145
+msgid "text"
+msgstr "мәтін"
+
+#: models.py:151
+msgid "ticket comment"
+msgstr "өтінімге түсініктеме"
+
+#: models.py:152
+msgid "ticket comments"
+msgstr "өтінімдерге түсініктемелер"
+
+#: models.py:156
+#, python-format
+msgid "Comment on ticket #%(id)s: %(text)s"
+msgstr "№%(id)s өтінімге түсініктеме: %(text)s"
+
+#: models.py:165
+msgid "A comment cannot be empty."
+msgstr "Түсініктеме бос болмауы керек."
+
+#: models.py:170
+msgid "You cannot comment on another student's ticket."
+msgstr "Басқа студенттің өтініміне түсініктеме жаза алмайсыз."
+
+#: models.py:172
+msgid "You cannot comment on a closed ticket."
+msgstr "Жабылған өтінімге түсініктеме жаза алмайсыз."
+
+#: models.py:174
+msgid "Only students and commandants can comment."
+msgstr "Түсініктемені тек студенттер мен коменданттар жаза алады."
+
+#: models.py:176
+msgid "The author or ticket does not exist."
+msgstr "Автор немесе өтінім табылмады."
+
+#: services.py:44
+msgid "Only a student can create a ticket."
+msgstr "Өтінімді тек студент бере алады."
+
+#: services.py:67 services.py:69
+msgid "You cannot comment on this ticket."
+msgstr "Бұл өтінімге түсініктеме жаза алмайсыз."
+
+#: services.py:84
+msgid "Only the building commandant can change this ticket."
+msgstr "Бұл өтінімді тек ғимарат коменданты өзгерте алады."
+
+#: services.py:92
+msgid "A comment is required to close or reject a ticket."
+msgstr "Өтінімді жабу немесе қабылдамау үшін түсініктеме қажет."
+
+#: services.py:118
+msgid "Only the building commandant can assign this ticket."
+msgstr "Орындаушыны тек ғимарат коменданты тағайындай алады."
+
+#: services.py:163
+msgid "You can edit only your own tickets."
+msgstr "Тек өз өтінімдеріңізді өңдей аласыз."
+
+#: services.py:166
+msgid "Closed tickets cannot be edited."
+msgstr "Жабылған өтінімдерді өңдеуге болмайды."
+
+#: services.py:186 services.py:193
+msgid "You cannot modify this comment."
+msgstr "Бұл түсініктемені өзгерте алмайсыз."
+
+#: tasks.py:31
+msgid "Ticket escalated"
+msgstr "Өтінімнің басымдығы арттырылды"
+
+#: tasks.py:31 templates/tickets/create.html:3 templates/tickets/create.html:6
+msgid "New repair ticket"
+msgstr "Жөндеуге жаңа өтінім"
+
+#: tasks.py:32
+#, python-format
+msgid "Ticket #%(id)s: %(title)s"
+msgstr "№%(id)s өтінім: %(title)s"
+
+#: tasks.py:55
+#, python-format
+msgid "Ticket #%(id)s changed to %(status)s."
+msgstr "№%(id)s өтінімнің жаңа мәртебесі: %(status)s."
+
+#: tasks.py:61
+msgid "Repair ticket status changed"
+msgstr "Жөндеу өтінімінің мәртебесі өзгерді"
+
+#: templates/admin/tickets/status_action.html:4
+msgid "Selected tickets:"
+msgstr "Таңдалған өтінімдер:"
+
+#: templates/admin/tickets/status_action.html:15
+msgid "Confirm"
+msgstr "Растау"
+
+#: templates/admin/tickets/status_action.html:16
+msgid "Cancel"
+msgstr "Бас тарту"
+
+#: templates/tickets/create.html:11
+msgid "Submit ticket"
+msgstr "Өтінімді жіберу"
+
+#: templates/tickets/create.html:14
+msgid "You can submit a repair ticket only after moving in."
+msgstr "Жөндеу өтінімін жатақханаға қоныстанғаннан кейін ғана бере аласыз."
+
+#: templates/tickets/create.html:16
+msgid "Back to my tickets"
+msgstr "Өтінімдеріме қайту"
+
+#: templates/tickets/detail.html:3
+#, python-format
+msgid "Ticket #%(ticket_id)s"
+msgstr "№%(ticket_id)s өтінім"
+
+#: templates/tickets/detail.html:6
+msgid "All my tickets"
+msgstr "Барлық өтінімдерім"
+
+#: templates/tickets/detail.html:8 templates/tickets/list.html:14
+msgid "Priority:"
+msgstr "Басымдық:"
+
+#: templates/tickets/detail.html:9
+#, python-format
+msgid "Room %(room_number)s"
+msgstr "%(room_number)s-бөлме"
+
+#: templates/tickets/detail.html:12
+msgid "Open photo"
+msgstr "Фотосуретті ашу"
+
+#: templates/tickets/detail.html:13
+msgid "Ticket photo"
+msgstr "Өтінімнің фотосуреті"
+
+#: templates/tickets/detail.html:15
+msgid "Assignee:"
+msgstr "Орындаушы:"
+
+#: templates/tickets/detail.html:16
+msgid "Created:"
+msgstr "Жасалған күні:"
+
+#: templates/tickets/detail.html:16
+msgid "Closed:"
+msgstr "Жабылған күні:"
+
+#: templates/tickets/detail.html:18
+msgid "Comments"
+msgstr "Түсініктемелер"
+
+#: templates/tickets/detail.html:26
+msgid "No comments yet."
+msgstr "Әзірге түсініктеме жоқ."
+
+#: templates/tickets/detail.html:30
+msgid "Add a comment"
+msgstr "Түсініктеме қосу"
+
+#: templates/tickets/detail.html:34
+msgid "Send"
+msgstr "Жіберу"
+
+#: templates/tickets/detail.html:38
+msgid "This ticket is closed. New comments are unavailable."
+msgstr "Өтінім жабылды. Жаңа түсініктеме қосу мүмкін емес."
+
+#: templates/tickets/list.html:3 templates/tickets/list.html:5
+msgid "My repair tickets"
+msgstr "Менің жөндеу өтінімдерім"
+
+#: templates/tickets/list.html:7
+msgid "Create a ticket"
+msgstr "Өтінім жасау"
+
+#: templates/tickets/list.html:9
+msgid ""
+"You can submit a repair ticket after moving in. Your ticket history appears "
+"here."
+msgstr ""
+"Жөндеу өтінімін қоныстанғаннан кейін бере аласыз. Өтінімдер тарихы осы жерде "
+"көрсетіледі."
+
+#: templates/tickets/list.html:18
+msgid "No repair tickets yet."
+msgstr "Әзірге жөндеу өтінімі жоқ."
+
+#: views.py:24
+msgid "This section is for students only."
+msgstr "Бұл бөлім тек студенттерге арналған."

@@ -2,10 +2,11 @@ from apps.abstracts.permissions import RolePermission, ManagedBuildingPermission
 
 from apps.users.services import is_student
 
-class isTicketAuthor(RolePermission):
+
+class IsTicketAuthor(RolePermission):
     role_checks = (is_student,)
 
-    def has_permisson(self, request, view):
+    def has_permission(self, request, view):
         return super().has_permission(request, view)
 
     def has_object_permission(self, request, view, obj):
@@ -21,5 +22,3 @@ class IsCommandantOfTicketBuilding(ManagedBuildingPermission):
 
     def get_building(self, obj):
         return obj.residency.bed.room.floor.building
-
-    

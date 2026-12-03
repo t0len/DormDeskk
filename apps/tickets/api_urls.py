@@ -13,9 +13,13 @@ urlpatterns = [
         name="comments",
     ),
     path(
-        "<int:ticket_id>/comments/<int:comment_id>",
+        "<int:ticket_id>/comments/<int:comment_id>/",
         api_views.TicketCommentDetailView.as_view(),
         name="comment",
+    ),
+    path(
+        "<int:ticket_id>/comments/<int:comment_id>",
+        api_views.TicketCommentDetailView.as_view(),
     ),
     path(
         "<int:ticket_id>/change-status/",

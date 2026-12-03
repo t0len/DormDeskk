@@ -4,11 +4,12 @@ from django.shortcuts import get_object_or_404
 from rest_framework import status, generics
 from rest_framework.settings import api_settings
 from rest_framework.exceptions import ValidationError, NotFound
-from rest_framework.responce import Response
+from rest_framework.response import Response
 
 from apps.tickets import serializers, services
-from apps.tickets.permission import IsCommandantOfTicketBuilding, IsTicketAuthor
+from apps.tickets.permissions import IsCommandantOfTicketBuilding, IsTicketAuthor
 from apps.abstracts.rate_limit import rate_limit
+
 
 def call_service(service, **kwargs):
     try:
@@ -16,18 +17,18 @@ def call_service(service, **kwargs):
     except DjangoValidationError as error:
         detail = (
             error.message_dict
-
             if hasattr(error, "error_dict")
-            else {api_settings.NON_FIELD_ERRORS_KEY: error.message}
+            else {api_settings.NON_FIELD_ERRORS_KEY: error.messages}
         )
 
         if "__all__" in detail:
             detail[api_settings.NON_FIELD_ERRORS_KEY] = detail.pop("__all__")
 
         raise ValidationError(detail) from error
-    
+
     except ObjectDoesNotExist as error:
         raise NotFound() from error
+
 
 class TicketScopedView(generics.GenericAPIView):
     permission_classes = [IsTicketAuthor | IsCommandantOfTicketBuilding]
@@ -39,10 +40,11 @@ class TicketScopedView(generics.GenericAPIView):
     def get_queryset(self):
         return services.tickets_visible_to(self.request.user)
 
+
 class TicketListCreateView(TicketScopedView):
     serializer_class = serializers.TicketCreateSerializer
 
-    def get_permission(self):
+    def get_permissions(self):
         if self.request.method == "POST":
             return [IsTicketAuthor()]
         return super().get_permissions()
@@ -54,8 +56,8 @@ class TicketListCreateView(TicketScopedView):
 
         data = serializers.TicketReadSerializer(
             results,
-            many = True,
-            context = self.get_serializer_context(),
+            many=True,
+            context=self.get_serializer_context(),
         ).data
 
         if page is not None:
@@ -80,6 +82,7 @@ class TicketListCreateView(TicketScopedView):
         ).data
 
         return Response(data, status=status.HTTP_201_CREATED)
+
 
 class TicketDetailView(TicketScopedView):
     serializer_class = serializers.TicketUpdateSerializer
@@ -119,6 +122,7 @@ class TicketDetailView(TicketScopedView):
             context=self.get_serializer_context(),
         ).data)
 
+
 class TicketCommentListCreateView(TicketScopedView):
     serializer_class = serializers.CommentWriteSerializer
 
@@ -137,7 +141,7 @@ class TicketCommentListCreateView(TicketScopedView):
     def post(self, request, ticket_id):
         ticket = self.get_object()
         serializer = serializers.CommentWriteSerializer(data=request.data)
-        serializer.is_valid(raise_excetion=True)
+        serializer.is_valid(raise_exception=True)
         comment = call_service(
             services.add_ticket_comment,
             ticket_id=ticket.pk,
@@ -149,6 +153,7 @@ class TicketCommentListCreateView(TicketScopedView):
             serializers.CommentReadSerializer(comment).data,
             status=status.HTTP_201_CREATED,
         )
+
 
 class TicketCommentDetailView(TicketScopedView):
     serializer_class = serializers.CommentWriteSerializer
@@ -174,10 +179,11 @@ class TicketCommentDetailView(TicketScopedView):
             services.delete_ticket_comment,
             ticket_id=ticket.pk,
             comment_id=comment_id,
-            actor=request.user
+            actor=request.user,
         )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class TicketStatusView(TicketScopedView):
     permission_classes = [IsCommandantOfTicketBuilding]
@@ -191,13 +197,15 @@ class TicketStatusView(TicketScopedView):
             services.change_ticket_status,
             ticket_id=ticket.pk,
             actor=request.user,
-            new_status=serializer.validated_data["comment"],
+            new_status=serializer.validated_data["status"],
+            comment=serializer.validated_data["comment"],
         )
 
         return Response(serializers.TicketReadSerializer(
             ticket,
             context=self.get_serializer_context(),
         ).data)
+
 
 class TicketAssignmentView(TicketScopedView):
     permission_classes = [IsCommandantOfTicketBuilding]
@@ -218,5 +226,3 @@ class TicketAssignmentView(TicketScopedView):
             ticket,
             context=self.get_serializer_context(),
         ).data)
-    
-    

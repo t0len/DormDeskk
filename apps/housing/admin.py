@@ -26,17 +26,17 @@ class BuildingAdmin(admin.ModelAdmin):
 
 @admin.register(Floor)
 class FloorAdmin(admin.ModelAdmin):
-    list_display = ("number", "floor", "room_type", "gender")
-    list_filter = ("floor__building", "room_type", "gender")
-    search_fields = ("number", "floor__building__name")
-    inlines = [BedInline]
+    list_display = ("building", "number")
+    list_filter = ("building",)
+    search_fields = ("building__name", "number")
+    inlines = [RoomInline]
 
 @admin.register(Room)
 class RoomAdmiin(admin.ModelAdmin):
     list_display = ("number", "floor", "room_type", "gender")
     list_filter = ("floor__building", "room_type", "gender")
     search_fields = ("number", "floor__building__name")
-    inlines = [RoomInline]
+    inlines = [BedInline]
 
 @admin.register(Bed)
 class bedAdmin(admin.ModelAdmin):

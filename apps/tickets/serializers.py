@@ -1,10 +1,10 @@
 from rest_framework import serializers
-from django.contriv.auth import get_user_model
+from django.contrib.auth import get_user_model
 
 from apps.tickets.models import Ticket, TicketComment
 from apps.tickets.constants import TICKET_COMMENT_MAXIMUM_LENGTH, TicketStatus
 
-class TicketReadSerializer(serializers.ModelSeriallizer):
+class TicketReadSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ticket
         fields = (
@@ -54,7 +54,7 @@ class CommentReadSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-class CommentWriteSerializer(serializers.ModelSerializers):
+class CommentWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = TicketComment
         fields = ("text",)

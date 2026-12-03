@@ -7,9 +7,11 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import override
 from django.core.mail import send_mail
+from django.utils.translation import gettext as _
 
 from apps.tickets.constants import TicketPriority, TicketStatus
 from apps.tickets.models import Ticket
+
 
 @shared_task
 def notify_commandant_new_ticket(ticket_id, escalated=False):
@@ -25,7 +27,7 @@ def notify_commandant_new_ticket(ticket_id, escalated=False):
     if recipient is None or not recipient.email or not recipient.is_active:
         return
 
-    with override(getattr(recipient, "preffered_language", None) or settings.LANGUAGE_CODE):
+    with override(getattr(recipient, "preferred_language", None) or settings.LANGUAGE_CODE):
         subject = _("Ticket escalated") if escalated else _("New repair ticket")
         message = _("Ticket #%(id)s: %(title)s") % {
             "id": ticket.pk,
@@ -39,19 +41,20 @@ def notify_commandant_new_ticket(ticket_id, escalated=False):
             [recipient.email],
         )
 
+
 @shared_task
 def notify_student_status_changed(ticket_id, new_status):
-    ticket = Ticket.objects.select_related("author").filter(pk=ticket_id).first
+    ticket = Ticket.objects.select_related("author").filter(pk=ticket_id).first()
 
     if ticket is None or not ticket.author.email or not ticket.author.is_active:
         return
 
     recipient = ticket.author
 
-    with override(getattr(recipient, "preffered_language", None) or settings.LANGUAGE_CODE):
+    with override(getattr(recipient, "preferred_language", None) or settings.LANGUAGE_CODE):
         message = _("Ticket #%(id)s changed to %(status)s.") % {
             "id": ticket.pk,
-            "statuts": TicketStatus(new_status).label,
+            "status": TicketStatus(new_status).label,
         }
 
         send_mail(
@@ -61,14 +64,14 @@ def notify_student_status_changed(ticket_id, new_status):
             [recipient.email],
         )
 
+
 @shared_task
 def escalate_stale_tickets():
     cutoff = timezone.now() - timedelta(hours=24)
     candidates = Ticket.objects.filter(
-
         status=TicketStatus.NEW,
         created_at__lt=cutoff,
-        escalated_at__isnull =True
+        escalated_at__isnull=True,
     )
 
     ticket_ids = list(candidates.values_list("pk", flat=True))
@@ -89,7 +92,5 @@ def escalate_stale_tickets():
                         notify_commandant_new_ticket.delay,
                         ticket_id,
                         escalated=True,
-                        ),
+                    ),
                 )
-
-    

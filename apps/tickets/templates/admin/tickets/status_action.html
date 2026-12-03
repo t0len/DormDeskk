@@ -1,6 +1,7 @@
 {% extends "admin/base_site.html" %}
+{% load i18n %}
 {% block content %}
-<p>Выбранные заявки:</p>
+<p>{% translate "Selected tickets:" %}</p>
 <ul>
     {% for ticket in tickets %}<li>№{{ ticket.pk }} — {{ ticket.title }} ({{ ticket.get_status_display }})</li>{% endfor %}
 </ul>
@@ -11,7 +12,7 @@
     <input type="hidden" name="action" value="{{ action }}">
     <input type="hidden" name="select_across" value="0">
     <input type="hidden" name="confirm" value="1">
-    <input type="submit" value="Подтвердить">
-    <a href="{% url 'admin:tickets_ticket_changelist' %}">Отмена</a>
+    <input type="submit" value="{% translate "Confirm" %}">
+    <a href="{% url 'admin:tickets_ticket_changelist' %}">{% translate "Cancel" %}</a>
 </form>
 {% endblock %}
