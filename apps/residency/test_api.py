@@ -1,0 +1,349 @@
+from datetime import date
+
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from apps.housing.constants import BedState, RoomGender, RoomType
+from apps.housing.models import Bed, Building, Floor, Room
+from apps.residency.constants import ApplicationStatus, ResidencyStatus
+from apps.residency.models import (
+    ApplicationStatusLog,
+    HousingApplication,
+    Residency,
+)
+from apps.users.models import User
+
+
+class ResidencyAPITests(APITestCase):
+    BASE_URL = "/residency/api/"
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.student = cls.create_user("student", User.Role.STUDENT)
+        cls.other_student = cls.create_user("other", User.Role.STUDENT)
+        cls.commandant = cls.create_user("commandant", User.Role.COMMANDANT)
+        cls.other_commandant = cls.create_user("other-commandant", User.Role.COMMANDANT)
+        cls.security = cls.create_user("security", User.Role.SECURITY)
+
+        cls.building = Building.objects.create(
+            name="Building A",
+            address="Test address A",
+            commandant=cls.commandant,
+            is_active=True,
+        )
+
+        cls.other_building = Building.objects.create(
+            name="Building B",
+            address="Test address B",
+            commandant=cls.other_commandant,
+            is_active=True,
+        )
+
+        cls.floor = Floor.objects.create(
+            building=cls.building,
+            number=1,
+        )
+
+        cls.room = Room.objects.create(
+            floor=cls.floor,
+            number="101",
+            room_type=RoomType.DOUBLE,
+            gender=RoomGender.MALE,
+        )
+
+        cls.bed = Bed.objects.create(
+            room=cls.room,
+            number=1,
+            state=BedState.NORMAL,
+        )
+
+        cls.application = HousingApplication.objects.create(
+            student=cls.student,
+            preferred_building=cls.building,
+            preferred_room_type=RoomType.DOUBLE,
+            comment="Original comment",
+            status=ApplicationStatus.PENDING,
+        )
+
+        cls.other_application = HousingApplication.objects.create(
+            student=cls.other_student,
+            preferred_building=cls.other_building,
+            preferred_room_type=RoomType.DOUBLE,
+            status=ApplicationStatus.PENDING,
+        )
+
+        cls.residency = Residency.objects.create(
+            student=cls.student,
+            bed=cls.bed,
+            start_date=date(2026, 9, 1),
+            planned_end_date=date(2027, 6, 1),
+            status=ResidencyStatus.ACTIVE,
+        )
+
+        cls.log = ApplicationStatusLog.objects.create(
+            application=cls.application,
+            old_status=ApplicationStatus.PENDING,
+            new_status=ApplicationStatus.APPROVED,
+            changed_by=cls.commandant,
+        )
+
+    @staticmethod
+    def create_user(name: str, role: str) -> User:
+        return User.objects.create_user(
+            email=f"{name}@example.com",
+            password="TestPassword123!",
+            first_name=name,
+            last_name="Test",
+            phone="+77000000000",
+            role=role,
+        )
+
+    def application_url(self, pk: int) -> str:
+        return f"{self.BASE_URL}applications/{pk}/"
+
+    def residency_url(self, pk: int) -> str:
+        return f"{self.BASE_URL}residencies/{pk}/"
+
+    def log_url(self, pk: int) -> str:
+        return f"{self.BASE_URL}status-logs/{pk}/"
+
+    @staticmethod
+    def get_items(response):
+        if isinstance(response.data, dict):
+            return response.data.get("results", [])
+        return response.data
+
+    def test_anonymous_access_denied(self) -> None:
+        response = self.client.get(f"{self.BASE_URL}applications/")
+
+        self.assertIn(
+            response.status_code,
+            (
+                status.HTTP_401_UNAUTHORIZED,
+                status.HTTP_403_FORBIDDEN,
+            ),
+        )
+
+    def test_student_lists_only_own_applications(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(f"{self.BASE_URL}applications/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        ids = [item["id"] for item in self.get_items(response)]
+
+        self.assertIn(self.application.pk, ids)
+        self.assertNotIn(self.other_application.pk, ids)
+
+    def test_student_cannot_read_foreign_application(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(self.application_url(self.other_application.pk))
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+    def test_commandant_lists_managed_applications(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        response = self.client.get(f"{self.BASE_URL}applications/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        ids = [item["id"] for item in self.get_items(response)]
+
+        self.assertIn(self.application.pk, ids)
+        self.assertNotIn(self.other_application.pk, ids)
+
+    def test_foreign_commandant_access_denied(self) -> None:
+        self.client.force_authenticate(user=self.other_commandant)
+
+        response = self.client.get(self.application_url(self.application.pk))
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+    def test_security_access_denied(self) -> None:
+        self.client.force_authenticate(user=self.security)
+
+        response = self.client.get(f"{self.BASE_URL}applications/")
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    def test_student_creates_application(self) -> None:
+        self.application.status = ApplicationStatus.CANCELLED
+        self.application.save()
+
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.post(
+            f"{self.BASE_URL}applications/",
+            {
+                "preferred_building": self.building.pk,
+                "preferred_room_type": RoomType.DOUBLE,
+                "comment": "New application",
+                "student": self.other_student.pk,
+                "status": ApplicationStatus.APPROVED,
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_201_CREATED,
+            response.data,
+        )
+        self.assertEqual(response.data["student"], self.student.pk)
+        self.assertEqual(
+            response.data["status"],
+            ApplicationStatus.PENDING,
+        )
+
+    def test_duplicate_application_rejected(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.post(
+            f"{self.BASE_URL}applications/",
+            {
+                "preferred_building": self.building.pk,
+                "preferred_room_type": RoomType.DOUBLE,
+            },
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    def test_student_updates_comment(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.patch(
+            self.application_url(self.application.pk),
+            {
+                "comment": "Updated comment",
+                "status": ApplicationStatus.APPROVED,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.application.refresh_from_db()
+
+        self.assertEqual(self.application.comment, "Updated comment")
+        self.assertEqual(
+            self.application.status,
+            ApplicationStatus.PENDING,
+        )
+
+    def test_commandant_cannot_edit_student_comment(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        response = self.client.patch(
+            self.application_url(self.application.pk),
+            {"comment": "Forbidden update"},
+            format="json",
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    def test_application_delete_not_allowed(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.delete(self.application_url(self.application.pk))
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_405_METHOD_NOT_ALLOWED,
+        )
+
+    def test_student_reads_own_residency(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(self.residency_url(self.residency.pk))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_student_cannot_read_foreign_residency(self) -> None:
+        self.client.force_authenticate(user=self.other_student)
+
+        response = self.client.get(self.residency_url(self.residency.pk))
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+    def test_my_room(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(f"{self.BASE_URL}my-room/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["id"], self.residency.pk)
+
+    def test_my_room_without_residency(self) -> None:
+        self.client.force_authenticate(user=self.other_student)
+
+        response = self.client.get(f"{self.BASE_URL}my-room/")
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+    def test_student_reads_own_status_log(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(self.log_url(self.log.pk))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_student_cannot_read_foreign_log(self) -> None:
+        self.client.force_authenticate(user=self.other_student)
+
+        response = self.client.get(self.log_url(self.log.pk))
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND,
+        )
+
+    def test_status_log_cannot_be_deleted(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.delete(self.log_url(self.log.pk))
+
+        self.assertIn(
+            response.status_code,
+            (
+                status.HTTP_403_FORBIDDEN,
+                status.HTTP_405_METHOD_NOT_ALLOWED,
+            ),
+        )
+        self.assertTrue(ApplicationStatusLog.objects.filter(pk=self.log.pk).exists())
+
+    def test_residency_index_redirect(self) -> None:
+        response = self.client.get("/residency/")
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_302_FOUND,
+        )
+        self.assertEqual(
+            response["Location"],
+            "/residency/applications/",
+        )

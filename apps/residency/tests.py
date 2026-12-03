@@ -1,12 +1,20 @@
 from datetime import date
+from types import SimpleNamespace
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 
 from apps.housing.constants import BedState, RoomGender, RoomType
 from apps.housing.models import Bed, Building, Floor, Room
-from apps.residency.constants import ResidencyStatus
-from apps.residency.models import Residency
+from apps.residency.constants import ApplicationStatus, ResidencyStatus
+from apps.residency.models import HousingApplication, Residency
+from apps.residency.serializers import (
+    ApplicationStatusLogSerializer,
+    HousingApplicationCreateSerializer,
+    HousingApplicationSerializer,
+    HousingApplicationUpdateSerializer,
+    ResidencySerializer,
+)
 from apps.residency.services import (
     active_residency_for,
     bed_is_occupied,
@@ -175,3 +183,186 @@ class ResidencyRegressionTests(TestCase):
 
     def test_student_without_residency(self) -> None:
         self.assertIsNone(active_residency_for(self.other_student))
+
+
+class ResidencySerializerTests(TestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.student = User.objects.create_user(
+            email="serializer@example.com",
+            password="TestPassword123!",
+            first_name="Test",
+            last_name="Student",
+            phone="+77000000003",
+            role=User.Role.STUDENT,
+        )
+
+        cls.building = Building.objects.create(
+            name="Serializer Test Building",
+            address="Test Address",
+            is_active=True,
+        )
+
+        cls.inactive_building = Building.objects.create(
+            name="Inactive Building",
+            address="Test Address",
+            is_active=False,
+        )
+
+    def create_application(self) -> HousingApplication:
+        return HousingApplication.objects.create(
+            student=self.student,
+            preferred_building=self.building,
+            preferred_room_type=RoomType.DOUBLE,
+            comment="Original comment",
+            status=ApplicationStatus.PENDING,
+        )
+
+    def get_create_serializer(
+        self, building: Building
+    ) -> HousingApplicationCreateSerializer:
+        return HousingApplicationCreateSerializer(
+            data={
+                "preferred_building": building.pk,
+                "preferred_room_type": RoomType.DOUBLE,
+                "comment": "Test application",
+            },
+            context={
+                "request": SimpleNamespace(user=self.student),
+            },
+        )
+
+    def test_valid_application_creation(self) -> None:
+        serializer = self.get_create_serializer(self.building)
+
+        self.assertTrue(
+            serializer.is_valid(),
+            serializer.errors,
+        )
+
+        application = serializer.save(
+            student=self.student,
+            status=ApplicationStatus.PENDING,
+        )
+
+        self.assertEqual(application.student, self.student)
+        self.assertEqual(
+            application.status,
+            ApplicationStatus.PENDING,
+        )
+
+    def test_inactive_building_is_rejected(self) -> None:
+        serializer = self.get_create_serializer(self.inactive_building)
+
+        self.assertFalse(serializer.is_valid())
+        self.assertIn(
+            "preferred_building",
+            serializer.errors,
+        )
+
+    def test_duplicate_pending_application_is_rejected(self) -> None:
+        self.create_application()
+
+        serializer = self.get_create_serializer(self.building)
+
+        self.assertFalse(serializer.is_valid())
+        self.assertIn(
+            "non_field_errors",
+            serializer.errors,
+        )
+
+    def test_pending_application_comment_update(self) -> None:
+        application = self.create_application()
+
+        serializer = HousingApplicationUpdateSerializer(
+            instance=application,
+            data={"comment": "Updated comment"},
+            partial=True,
+        )
+
+        self.assertTrue(
+            serializer.is_valid(),
+            serializer.errors,
+        )
+
+        serializer.save()
+        application.refresh_from_db()
+
+        self.assertEqual(
+            application.comment,
+            "Updated comment",
+        )
+
+    def test_approved_application_update_is_rejected(self) -> None:
+        application = self.create_application()
+        application.status = ApplicationStatus.APPROVED
+        application.save()
+
+        serializer = HousingApplicationUpdateSerializer(
+            instance=application,
+            data={"comment": "Forbidden update"},
+            partial=True,
+        )
+
+        self.assertFalse(serializer.is_valid())
+
+    def test_application_status_cannot_be_overwritten(self) -> None:
+        application = self.create_application()
+
+        serializer = HousingApplicationUpdateSerializer(
+            instance=application,
+            data={
+                "comment": "Updated comment",
+                "status": ApplicationStatus.APPROVED,
+            },
+            partial=True,
+        )
+
+        self.assertTrue(
+            serializer.is_valid(),
+            serializer.errors,
+        )
+        self.assertNotIn(
+            "status",
+            serializer.validated_data,
+        )
+
+        serializer.save()
+        application.refresh_from_db()
+
+        self.assertEqual(
+            application.status,
+            ApplicationStatus.PENDING,
+        )
+
+    def test_application_read_serializer(self) -> None:
+        application = self.create_application()
+        serializer = HousingApplicationSerializer(application)
+
+        self.assertEqual(
+            serializer.data["id"],
+            application.pk,
+        )
+        self.assertEqual(
+            serializer.data["student"],
+            self.student.pk,
+        )
+        self.assertEqual(
+            serializer.data["status"],
+            ApplicationStatus.PENDING,
+        )
+
+    def test_read_only_serializers(self) -> None:
+        serializer_classes = (
+            HousingApplicationSerializer,
+            ResidencySerializer,
+            ApplicationStatusLogSerializer,
+        )
+
+        for serializer_class in serializer_classes:
+            with self.subTest(serializer=serializer_class.__name__):
+                serializer = serializer_class()
+
+                self.assertTrue(
+                    all(field.read_only for field in serializer.fields.values())
+                )
