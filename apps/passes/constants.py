@@ -28,3 +28,19 @@ class PassStatus(models.TextChoices):
     EXPIRED = "expired", pgettext_lazy("guest pass", "Expired")
 
 ACTIVE_PASS_STATUSES = frozenset({PassStatus.PENDING, PassStatus.APPROVED})
+
+REJECTABLE_STATUSES = frozenset({PassStatus.PENDING, PassStatus.APPROVED})
+
+PASSES_KEY_PREFIX = "passes"
+BUILDING_KEY_PART = "building"
+TODAY_KEY_PART = "today"
+TODAY_CACHE_TTL_SECONDS = 10 * 60
+CACHE_DATE_FIELD = "date"
+CACHE_ROWS_FIELD = "passes"
+
+NOTIFY_STUDENT_PASS_DECISION_TASK = "apps.passes.tasks.notify_student_pass_decision"
+NOTIFY_SECURITY_APPROVED_PASS_TASK = "apps.passes.tasks.notify_security_approved_pass"
+NOTIFY_SECURITY_DAYS_AHEAD = 1
+
+PASS_CREATE_RATE_LIMIT = 5
+PASS_UPDATE_RATE_LIMIT = 10

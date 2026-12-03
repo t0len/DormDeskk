@@ -1,12 +1,24 @@
-from datetime import date
+from collections.abc import Callable
 
 from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import QuerySet
 from django.http import HttpRequest
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
-from apps.passes.constants import PassStatus
+from apps.passes import services
 from apps.passes.models import GuestPass
-from apps.users.services import is_security
+from apps.users.models import User
+from apps.users.services import is_commandant, is_security
+
+REVIEW_ACTIONS = (
+    "approve_passes",
+    "reject_passes",
+    "expire_overdue_passes",
+)
+
+EDITABLE_BY_COMMANDANT = frozenset({"rejection_reason"})
 
 
 @admin.register(GuestPass)
@@ -19,50 +31,153 @@ class GuestPassAdmin(admin.ModelAdmin):
         "status",
         "reviewed_by",
     )
-    list_filter = ("status", "pass_type", "visit_date")
+
+    list_filter = (
+        "status",
+        "pass_type",
+        "visit_date",
+    )
+
     search_fields = (
         "guest_name",
         "document_number",
         "residency__student__email",
     )
-    actions = ["approve_passes", "reject_passes"]
+
+    list_select_related = (
+        "residency__student",
+        "residency__bed__room__floor__building",
+        "reviewed_by",
+    )
+
+    actions = list(REVIEW_ACTIONS)
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[GuestPass]:
-        qs = super().get_queryset(request)
-        if is_security(request.user):
-            return qs.filter(
-                residency__bed__room__floor__building__security=request.user
-            )
-        return qs
+        passes = super().get_queryset(request)
+        user = request.user
 
-    @admin.action(description="Одобрить выбранные пропуска")
+        if user.is_superuser:
+            return passes
+
+        if is_commandant(user):
+            return passes.filter(
+                residency__bed__room__floor__building__commandant=user
+            )
+
+        if is_security(user):
+            return passes.filter(
+                residency__bed__room__floor__building__security=user
+            )
+
+        return passes.none()
+
+    def get_actions(self, request: HttpRequest) -> dict:
+        actions = super().get_actions(request)
+
+        if not _can_review(request.user):
+            for name in REVIEW_ACTIONS:
+                actions.pop(name, None)
+
+        return actions
+
+    def get_readonly_fields(
+        self,
+        request: HttpRequest,
+        obj: GuestPass | None = None,
+    ) -> list[str]:
+        return [
+            field.name
+            for field in GuestPass._meta.fields
+            if field.name not in EDITABLE_BY_COMMANDANT
+        ]
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False  
+
+    def has_change_permission(
+        self,
+        request: HttpRequest,
+        obj: GuestPass | None = None,
+    ) -> bool:
+        return _can_review(request.user)
+
+    def has_delete_permission(self, request: HttpRequest, obj: GuestPass | None = None) -> bool:
+        return False  
+
+    @admin.action(description=gettext_lazy("Approve selected passes"))
     def approve_passes(
-        self, request: HttpRequest, queryset: QuerySet[GuestPass]
+        self,
+        request: HttpRequest,
+        queryset: QuerySet[GuestPass],
     ) -> None:
-        today = date.today()
-        invalid_passes = queryset.filter(visit_date__lt=today)
-        if invalid_passes.exists():
-            self.message_user(
-                request,
-                "Некоторые пропуска не одобрены: дата визита уже прошла.",
-                level=messages.WARNING,
-            )
-
-        valid_qs = queryset.filter(visit_date__gte=today, status=PassStatus.PENDING)
-        updated = valid_qs.update(status=PassStatus.APPROVED, reviewed_by=request.user)
-        self.message_user(
+        self._each(
             request,
-            f"Успешно одобрено пропусков: {updated}",
-            level=messages.SUCCESS,
+            queryset,
+            lambda guest_pass: services.approve_pass(
+                reviewer=request.user,
+                guest_pass=guest_pass,
+            ),
         )
 
-    @admin.action(description="Отклонить выбранные пропуска")
+    @admin.action(
+        description=gettext_lazy("Reject selected passes (fill the reason first)")
+    )
     def reject_passes(
-        self, request: HttpRequest, queryset: QuerySet[GuestPass]
+        self,
+        request: HttpRequest,
+        queryset: QuerySet[GuestPass],
     ) -> None:
-        updated = queryset.update(status=PassStatus.REJECTED, reviewed_by=request.user)
+        self._each(
+            request,
+            queryset,
+            lambda guest_pass: services.reject_pass(
+                reviewer=request.user,
+                guest_pass=guest_pass,
+                reason=guest_pass.rejection_reason,
+            ),
+        )
+
+    @admin.action(description=gettext_lazy("Expire selected overdue passes"))
+    def expire_overdue_passes(
+        self,
+        request: HttpRequest,
+        queryset: QuerySet[GuestPass],
+    ) -> None:
+        expired = services.expire_overdue(queryset=queryset)
+
         self.message_user(
             request,
-            f"Отклонено пропусков: {updated}",
-            level=messages.SUCCESS,
+            _("Expired passes: %(count)s") % {"count": expired},
+            messages.SUCCESS,
         )
+
+    def _each(
+        self,
+        request: HttpRequest,
+        queryset: QuerySet[GuestPass],
+        change: Callable[[GuestPass], GuestPass],
+    ) -> None:
+        done = 0
+
+        for guest_pass in queryset:
+            try:
+                change(guest_pass)
+            except (ValidationError, PermissionDenied) as exc:
+                text = "; ".join(getattr(exc, "messages", [str(exc)]))
+                self.message_user(
+                    request,
+                    f"{guest_pass}: {text}",
+                    messages.WARNING,
+                )
+            else:
+                done += 1
+
+        self.message_user(
+            request,
+            _("Done: %(count)s") % {"count": done},
+            messages.SUCCESS,
+        )
+
+
+def _can_review(user: User) -> bool:
+    return bool(user.is_superuser or is_commandant(user))
