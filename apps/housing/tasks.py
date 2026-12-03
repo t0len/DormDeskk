@@ -1,8 +1,11 @@
+import logging
+
 from celery import shared_task
 from django.core.mail import send_mail
 from django.core.cache import cache
 from django.utils import timezone
 from django.db.models import Q, Exists, OuterRef
+from redis.exceptions import RedisError
 
 from apps.housing.models import Bed
 from apps.housing.constants import BedState
@@ -109,8 +112,16 @@ def rebuild_building_occupancy(building_id):
         has_active_residency = False
     ).count()
 
+    logger = logging.getLogger(__name__)
     cache_key = f"housing:building:{building_id}:free_beds"
-    cache.set(cache_key, free_beds, timeout = None)
+    try:
+        cache.set(cache_key, free_beds, timeout=None)
+    except RedisError as exc:
+        logger.warning(
+            "Failed to update occupancy cache for building %s: %s",
+            building_id,
+            exc,
+        )
 
     return {
         "success":True,
