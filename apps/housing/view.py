@@ -5,11 +5,7 @@ from django.db.models import QuerySet
 from django.views.generic import DetailView, ListView
 
 from apps.housing.models import Building, Room, Bed
-
-try:
-    from apps.residency.services import bed_is_occupied
-except ImportError:
-    from apps.housing.models import Bed
+from apps.residency.services import bed_is_occupied
 
 def bed_is_occupied(bed: Bed, on_date:date):
     return False
@@ -32,7 +28,7 @@ class BuildingDetailView(DetailView):
         context = super().get_context_data(**kwargs)
 
         building = self.get_object()
-        context["floors"] = building.floors.prefetch_release("rooms__beds").all()
+        context["floors"] = building.floors.prefetch_related("rooms__beds").all()
         return context
 
 

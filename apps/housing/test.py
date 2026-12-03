@@ -35,15 +35,13 @@ class HousingModelTest(TestCase):
     def test_building_str(self) -> None:
             self.assertEqual(str(self.building), "Тестовый корпус")
 
-    def test_floor_number_must_unique_in_building(self) -> None:
-            with self.assertRaises(IntegrityError):
-                with transaction.atomic():
-                    Room.objects.create(
-                        floor = self.floor,
-                        number = "101",
-                        room_type = RoomType.DOUBLE,
-                        gender = RoomGender.MALE,
-                    )
+    def test_floor_number_must_unique_in_building(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Floor.objects.create(
+                    building=self.building,
+                    number=1,
+                )
 
     def test_bed_number_must_be_unique_in_room(self) -> None:
             Bed.objects.create(
@@ -112,7 +110,7 @@ class HousingPermissionTest(TestCase):
         self.client.force_authenticate(user=self.commandant_a)
 
         response = self.client.patch(
-            f"/api/v1/buildings/{self.building.pk}/",
+            f"/api/v1/housing/buildings/{self.building.pk}/",
             {"name": "Изменённый корпус"},
             format="json",
         )
