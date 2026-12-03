@@ -269,6 +269,7 @@ class BedViewSet(HousingBaseViewSet):
         bed = self.get_object()
         bed.state = BedState.OUT_OF_SERVICE
         bed.save()
+        rebuild_building_occupancy.delay(bed.room.floor.building_id)
 
         active_residency = bed.residencies.filter(
             status = ResidencyStatus.ACTIVE
@@ -287,6 +288,7 @@ class BedViewSet(HousingBaseViewSet):
         bed = self.get_object()
         bed.state = BedState.NORMAL
         bed.save()
+        rebuild_building_occupancy.delay(bed.room.floor.building_id)
 
         return Response({
             "success": True,
