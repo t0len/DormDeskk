@@ -7,7 +7,6 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpRequest
 
-from apps.users.constants import MAX_COURSE, MIN_COURSE, Role
 from apps.users.models import StudentProfile, User
 
 
@@ -34,8 +33,8 @@ class StudentRegistrationForm(forms.Form):
     group = forms.CharField(label="Группа", max_length=32)
     course = forms.IntegerField(
         label="Курс",
-        min_value=MIN_COURSE,
-        max_value=MAX_COURSE,
+        min_value=StudentProfile.MIN_COURSE,
+        max_value=StudentProfile.MAX_COURSE,
     )
 
     def clean_email(self) -> str:
@@ -73,7 +72,7 @@ class StudentRegistrationForm(forms.Form):
             first_name=self.cleaned_data["first_name"],
             last_name=self.cleaned_data["last_name"],
             phone=self.cleaned_data["phone"],
-            role=Role.STUDENT,
+            role=User.Role.STUDENT,
         )
         StudentProfile.objects.create(
             user=user,
@@ -90,8 +89,8 @@ class ProfileUpdateForm(forms.Form):
     group = forms.CharField(label="Группа", max_length=32)
     course = forms.IntegerField(
         label="Курс",
-        min_value=MIN_COURSE,
-        max_value=MAX_COURSE,
+        min_value=StudentProfile.MIN_COURSE,
+        max_value=StudentProfile.MAX_COURSE,
     )
 
     def __init__(self, user: User, *args: Any, **kwargs: Any) -> None:
