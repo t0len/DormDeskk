@@ -1,11 +1,11 @@
 import logging
-
+from redis.exceptions import RedisError
 from celery import shared_task
+
 from django.core.mail import send_mail
 from django.core.cache import cache
 from django.utils import timezone
 from django.db.models import Q, Exists, OuterRef
-from redis.exceptions import RedisError
 
 from apps.housing.models import Bed
 from apps.housing.constants import BedState

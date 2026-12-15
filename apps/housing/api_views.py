@@ -1,5 +1,5 @@
 from django.utils.translation import gettext_lazy as _
-from django.db.models import Q, Count
+from django.db.models import Q
 
 from rest_framework import viewsets, status
 from rest_framework.response import Response
@@ -8,16 +8,21 @@ from rest_framework.decorators import action
 
 from apps.housing.models import Building, Floor, Room, Bed
 from apps.housing.serializers import (
-    BuildingSerializer,
-    FloorSerializer,
-    RoomSerializer,
-    BedSerializer
+    BuildingWriteSerializer,
+    BuildingReadSerializer,
+    FloorWriteSerializer,
+    FloorReadSerializer,
+    RoomWriteSerializer,
+    RoomReadSerializer,
+    BedWriteSerializer,
+    AvailableBedsSerializer,
+    BuildingOccupancySerializer,
+    BedReadSerializer
 )
 from apps.residency.models import Residency
 from apps.residency.constants import ResidencyStatus
 from apps.housing.constants import BedState
 from apps.users.models import User
-from apps.housing.serializers import AvailableBedsSerializer, BuildingOccupancySerializer
 from apps.housing.permissions import IsBuildingCommandant, IsBuildingSecurity
 from apps.housing.tasks import (notify_commandant_bed_out_of_service, rebuild_building_occupancy)
 from apps.abstracts.rate_limit import rate_limit
@@ -81,7 +86,13 @@ class HousingBaseViewSet(viewsets.ModelViewSet):
 
 class BuildingViewSet(HousingBaseViewSet):
     queryset = Building.objects.all()
-    serializer_class = BuildingSerializer
+    serializer_class = BuildingWriteSerializer
+
+    def get_serializer_class(self):
+        if self.action in ("list", "retrieve"):
+            return BuildingReadSerializer
+
+        return BuildingWriteSerializer
 
     def perform_create(self, serializer):
         serializer.save(commandant=self.request.user)
@@ -90,7 +101,7 @@ class BuildingViewSet(HousingBaseViewSet):
         building = self.get_object()
 
         has_rooms = building.floors.filter(
-            rooms__isnull=False
+            room__isnull=False
         ).exists()
 
         has_residencies = Residency.objects.filter(
@@ -152,12 +163,18 @@ class BuildingViewSet(HousingBaseViewSet):
 
 class FloorViewSet(HousingBaseViewSet):
     queryset = Floor.objects.select_related("building").all()
-    serializer_class = FloorSerializer
+    serializer_class = FloorWriteSerializer
+
+    def get_serializer_class(self):
+        if self.action in ("list", "retrieve"):
+            return FloorReadSerializer
+
+        return FloorWriteSerializer
 
     def destroy(self, request, *args, **kwargs):
         obj = self.get_object()
 
-        if self.has_residencies(obj):
+        if self.has_residence(obj):
             return Response(
                 {"detail": _("Object has associated residencies and cannot be deleted.")},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -169,12 +186,18 @@ class FloorViewSet(HousingBaseViewSet):
 
 class RoomViewSet(HousingBaseViewSet):
     queryset = Room.objects.select_related("floor__building").all()
-    serializer_class = RoomSerializer
+    serializer_class = RoomWriteSerializer
+
+    def get_serializer_class(self):
+        if self.action in ("list", "retrieve"):
+            return RoomReadSerializer
+
+        return RoomWriteSerializer
 
     def destroy(self, request, *args, **kwargs):
             obj = self.get_object()
     
-            if self.has_residencies(obj):
+            if self.has_residence(obj):
                 return Response(
                     {"detail": _("Object has associated residencies and cannot be deleted.")},
                     status=status.HTTP_400_BAD_REQUEST,
@@ -187,7 +210,13 @@ class RoomViewSet(HousingBaseViewSet):
 
 class BedViewSet(HousingBaseViewSet):
     queryset = Bed.objects.select_related("room__floor__building").all()
-    serializer_class = BedSerializer
+    serializer_class = BedWriteSerializer
+
+    def get_serializer_class(self):
+        if self.action in ("list", "retrieve", "available_beds"):
+            return BedReadSerializer
+
+        return BedWriteSerializer
 
     def update_occupancy_cache(self, bed):
         building_id = bed.room.floor.building_id

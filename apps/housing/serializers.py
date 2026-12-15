@@ -6,7 +6,21 @@ from apps.housing.models import Building, Floor, Room, Bed
 from apps.users.models import User
 
 
-class BuildingSerializer(serializers.ModelSerializer):
+class FloorReadSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Floor
+        fields = "__all__"
+
+
+class BuildingReadSerializer(serializers.ModelSerializer):
+    floors = FloorReadSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Building
+        fields = "__all__"
+
+
+class BuildingWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Building
         fields = "__all__"
@@ -36,7 +50,7 @@ class BuildingSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class FloorSerializer(serializers.ModelSerializer):
+class FloorWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Floor
         fields = "__all__"
@@ -50,8 +64,30 @@ class FloorSerializer(serializers.ModelSerializer):
             )
         return building
 
+class FloorReadSerializer(serializers.ModelSerializer):
+    rooms = serializers.PrimaryKeyRelatedField(
+        many=True,
+        read_only=True,
+        source="room",
+    )
 
-class RoomSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Floor
+        fields = "__all__"
+
+class BedReadSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Bed
+        fields = "__all__"
+
+class RoomReadSerializer(serializers.ModelSerializer):
+    beds = BedReadSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Room
+        fields = "__all__"
+
+class RoomWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Room
         fields = "__all__"
@@ -66,7 +102,7 @@ class RoomSerializer(serializers.ModelSerializer):
         return floor
 
 
-class BedSerializer(serializers.ModelSerializer):
+class BedWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bed
         fields = "__all__"
