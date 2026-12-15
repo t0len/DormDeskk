@@ -1,4 +1,3 @@
-
 from django.core.management.base import BaseCommand
 
 from apps.housing.constants import BedState, RoomGender, RoomType
@@ -46,6 +45,4 @@ class Command(BaseCommand):
                         defaults={"state": BedState.NORMAL},
                     )
 
-        self.stdout.write(
-            self.style.SUCCESS("Тестовые данные успешно созданы.")
-        )
+        self.stdout.write(self.style.SUCCESS("Тестовые данные успешно созданы."))

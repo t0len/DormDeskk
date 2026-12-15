@@ -17,19 +17,17 @@ from apps.residency.models import Residency
 @shared_task
 def notify_commandant_bed_out_of_service(bed_id):
     try:
-        bed = Bed.objects.select_related(
-            "room__floor__building__commandant"
-        ).get(pk=bed_id)
+        bed = Bed.objects.select_related("room__floor__building__commandant").get(
+            pk=bed_id
+        )
 
     except Bed.DoesNotExist:
         return {"success": False, "message": "Bed not found"}
 
-    active_residency = bed.residencies.filter(
-        status = ResidencyStatus.ACTIVE
-    ).first()
+    active_residency = bed.residencies.filter(status=ResidencyStatus.ACTIVE).first()
 
     if not active_residency:
-        return {"success":False, "message": "Not active Residency"}
+        return {"success": False, "message": "Not active Residency"}
 
     commandant = bed.room.floor.building.commandant
 
@@ -45,20 +43,22 @@ def notify_commandant_bed_out_of_service(bed_id):
             "has been taken out of service.\n"
             "However, an active residency is still assigned to this bed."
         ),
-        from_email = None,
+        from_email=None,
         recipient_list=[commandant.email],
-        fail_silently=False
+        fail_silently=False,
     )
     return {"success": True, "message": "Commandant notified"}
 
+
 @shared_task
 def alert_out_of_service_beds_still_occupied():
-    beds = Bed.objects.filter(
-        state = BedState.OUT_OF_SERVICE,
-        residencies__status = ResidencyStatus.ACTIVE
-    ).select_related(
-        "room__floor__building__commandant"
-    ).distinct()
+    beds = (
+        Bed.objects.filter(
+            state=BedState.OUT_OF_SERVICE, residencies__status=ResidencyStatus.ACTIVE
+        )
+        .select_related("room__floor__building__commandant")
+        .distinct()
+    )
 
     notified = 0
 
@@ -70,8 +70,8 @@ def alert_out_of_service_beds_still_occupied():
             continue
 
         send_mail(
-            subject = "DormDesk: Occupied bed out of service",
-            message = (
+            subject="DormDesk: Occupied bed out of service",
+            message=(
                 f"Hello, {commandant.first_name}!\n\n"
                 f"Bed #{bed.number} in room {bed.room.number} "
                 f"of building {building.name} is still occupied, "
@@ -79,16 +79,13 @@ def alert_out_of_service_beds_still_occupied():
                 "Plese resolve this situation."
             ),
             from_email=None,
-            recipient_list= [commandant.email],
-            fail_silently=False
+            recipient_list=[commandant.email],
+            fail_silently=False,
         )
 
-        notified +=1
+        notified += 1
 
-    return {
-        "success": True,
-        "notified": notified
-    }
+    return {"success": True, "notified": notified}
 
 
 @shared_task
@@ -96,22 +93,18 @@ def rebuild_building_occupancy(building_id):
     today = timezone.localdate()
 
     active_residencies = Residency.objects.filter(
-        bed_id = OuterRef("pk"),
-        status = ResidencyStatus.ACTIVE,
-        start_date__lte = today
+        bed_id=OuterRef("pk"), status=ResidencyStatus.ACTIVE, start_date__lte=today
     ).filter(
         Q(actual_end_date__isnull=True, planned_end_date__gte=today)
-    |   Q(actual_end_date__gte=today)
+        | Q(actual_end_date__gte=today)
     )
 
-    free_beds = Bed.objects.filter(
-        room__floor__building_id = building_id,
-        state=BedState.NORMAL
-    ).annotate(
-        has_active_residency = Exists(active_residencies)
-    ).filter(
-        has_active_residency = False
-    ).count()
+    free_beds = (
+        Bed.objects.filter(room__floor__building_id=building_id, state=BedState.NORMAL)
+        .annotate(has_active_residency=Exists(active_residencies))
+        .filter(has_active_residency=False)
+        .count()
+    )
 
     logger = logging.getLogger(__name__)
     cache_key = f"housing:building:{building_id}:free_beds"
@@ -125,7 +118,7 @@ def rebuild_building_occupancy(building_id):
         )
 
     return {
-        "success":True,
+        "success": True,
         "building_id": building_id,
         "free_beds": free_beds,
     }

@@ -20,6 +20,7 @@ class FloorWriteSerializer(serializers.ModelSerializer):
             )
         return building
 
+
 class FloorReadSerializer(serializers.ModelSerializer):
     rooms = serializers.PrimaryKeyRelatedField(
         many=True,
@@ -56,19 +57,22 @@ class BuildingWriteSerializer(serializers.ModelSerializer):
 
         commandant = attrs.get("commandant", user)
         if commandant and commandant.role != User.Role.COMMANDANT:
-            raise serializers.ValidationError({
-                "commandant": _("The commandant must have the role of COMMANDANT.")
-            })
+            raise serializers.ValidationError(
+                {"commandant": _("The commandant must have the role of COMMANDANT.")}
+            )
 
         security_users = attrs.get("security", [])
         for security_user in security_users:
             if security_user.role != User.Role.SECURITY:
-                raise serializers.ValidationError({
-                    "security": _("All security users must have the role of SECURITY.")
-                })
+                raise serializers.ValidationError(
+                    {
+                        "security": _(
+                            "All security users must have the role of SECURITY."
+                        )
+                    }
+                )
 
         return attrs
-
 
 
 class BedReadSerializer(serializers.ModelSerializer):
@@ -76,12 +80,14 @@ class BedReadSerializer(serializers.ModelSerializer):
         model = Bed
         fields = "__all__"
 
+
 class RoomReadSerializer(serializers.ModelSerializer):
     beds = BedReadSerializer(many=True, read_only=True)
 
     class Meta:
         model = Room
         fields = "__all__"
+
 
 class RoomWriteSerializer(serializers.ModelSerializer):
     class Meta:
@@ -117,13 +123,9 @@ class AvailableBedsSerializer(serializers.Serializer):
     building = serializers.IntegerField(required=False)
     date = serializers.DateField(required=True)
     room_type = serializers.ChoiceField(
-        choices=["double", "triple", "quad"],
-        required=False
+        choices=["double", "triple", "quad"], required=False
     )
-    gender = serializers.ChoiceField(
-        choices=["male", "female"],
-        required=False
-    )
+    gender = serializers.ChoiceField(choices=["male", "female"], required=False)
 
 
 class BuildingOccupancySerializer(serializers.Serializer):

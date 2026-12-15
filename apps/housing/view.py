@@ -14,7 +14,8 @@ class BuildingListView(ListView):
     context_object_name = "buildings"
 
     def get_queryset(self) -> QuerySet[Building]:
-        return Building.objects.filter(is_active = True)
+        return Building.objects.filter(is_active=True)
+
 
 class BuildingDetailView(DetailView):
     model = Building
@@ -22,7 +23,7 @@ class BuildingDetailView(DetailView):
 
     context_object_name = "building"
 
-    def get_context_data(self, **kwargs:Any) -> dict[str, Any]:
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
 
         building = self.get_object()
@@ -35,20 +36,15 @@ class RoomDetailView(DetailView):
     template_name = "housing/room_detail.html"
     context_object_name = "room"
 
-    def get_context_data(self, **kwargs) -> dict[str,Any]:
+    def get_context_data(self, **kwargs) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         room = self.object
         today = date.today()
 
-        beds_with_status =[]
+        beds_with_status = []
         for bed in room.beds.all():
             occupied = bed_is_occupied(bed, today)
-            beds_with_status.append(
-                {
-                    "bed":bed,
-                    "is_occupied":occupied
-                }
-            )
+            beds_with_status.append({"bed": bed, "is_occupied": occupied})
 
-        context["beds_with_status"] =beds_with_status
+        context["beds_with_status"] = beds_with_status
         return context

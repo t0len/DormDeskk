@@ -14,9 +14,11 @@ class FloorInline(admin.TabularInline):
     model = Floor
     extra = 1
 
+
 class RoomInline(admin.TabularInline):
     model = Room
     extra = 1
+
 
 class BedInline(admin.TabularInline):
     model = Bed
@@ -31,6 +33,7 @@ class BuildingAdmin(admin.ModelAdmin):
     inlines = [FloorInline]
     filter_horizontal = ("security",)
 
+
 @admin.register(Floor)
 class FloorAdmin(admin.ModelAdmin):
     list_display = ("building", "number")
@@ -38,12 +41,14 @@ class FloorAdmin(admin.ModelAdmin):
     search_fields = ("building__name", "number")
     inlines = [RoomInline]
 
+
 @admin.register(Room)
 class RoomAdmiin(admin.ModelAdmin):
     list_display = ("number", "floor", "room_type", "gender")
     list_filter = ("floor__building", "room_type", "gender")
     search_fields = ("number", "floor__building__name")
     inlines = [BedInline]
+
 
 @admin.register(Bed)
 class BedAdmin(admin.ModelAdmin):
@@ -54,14 +59,12 @@ class BedAdmin(admin.ModelAdmin):
 
     @admin.action(description="Снять места с эксплуатации")
     def make_out_of_service(self, request, queryset):
-        building_ids = set(
-            queryset.values_list("room__floor__building_id", flat=True)
-        )
+        building_ids = set(queryset.values_list("room__floor__building_id", flat=True))
 
         occupied_bed_ids = list(
-            queryset.filter(
-                residencies__status=ResidencyStatus.ACTIVE
-            ).values_list("id", flat=True).distinct()
+            queryset.filter(residencies__status=ResidencyStatus.ACTIVE)
+            .values_list("id", flat=True)
+            .distinct()
         )
 
         updated = queryset.update(state=BedState.OUT_OF_SERVICE)
@@ -75,17 +78,11 @@ class BedAdmin(admin.ModelAdmin):
 
         transaction.on_commit(run_tasks, robust=True)
 
-        self.message_user(
-            request,
-            f"Снято с эксплуатации мест: {updated}"
-        )
-
+        self.message_user(request, f"Снято с эксплуатации мест: {updated}")
 
     @admin.action(description="Вернуть выбранные в строй")
     def make_normal(self, request, queryset):
-        building_ids = set(
-            queryset.values_list("room__floor__building_id", flat=True)
-        )
+        building_ids = set(queryset.values_list("room__floor__building_id", flat=True))
 
         updated = queryset.update(state=BedState.NORMAL)
 
@@ -95,7 +92,4 @@ class BedAdmin(admin.ModelAdmin):
 
         transaction.on_commit(run_tasks, robust=True)
 
-        self.message_user(
-            request,
-            f"Возвращено в строй: {updated}"
-        )
+        self.message_user(request, f"Возвращено в строй: {updated}")

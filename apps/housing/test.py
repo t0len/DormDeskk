@@ -17,22 +17,22 @@ from apps.users.models import User
 class HousingModelTest(TestCase):
     def setUp(self):
         self.building = Building.objects.create(
-            name = "Тестовый корпус",
-            address = "Тестовый аддресс",
+            name="Тестовый корпус",
+            address="Тестовый аддресс",
         )
         self.floor = Floor.objects.create(
-            building = self.building,
-            number = 1,
+            building=self.building,
+            number=1,
         )
         self.room = Room.objects.create(
-            floor = self.floor,
-            number = "101",
-            room_type = RoomType.DOUBLE,
-            gender = RoomGender.MALE,
+            floor=self.floor,
+            number="101",
+            room_type=RoomType.DOUBLE,
+            gender=RoomGender.MALE,
         )
 
     def test_building_str(self) -> None:
-            self.assertEqual(str(self.building), "Тестовый корпус")
+        self.assertEqual(str(self.building), "Тестовый корпус")
 
     def test_floor_number_must_unique_in_building(self):
         with self.assertRaises(IntegrityError):
@@ -43,38 +43,38 @@ class HousingModelTest(TestCase):
                 )
 
     def test_bed_number_must_be_unique_in_room(self) -> None:
-            Bed.objects.create(
-                room = self.room,
-                number = 1,
-                state = BedState.NORMAL,
-            )
+        Bed.objects.create(
+            room=self.room,
+            number=1,
+            state=BedState.NORMAL,
+        )
 
-            with self.assertRaises(IntegrityError):
-                with transaction.atomic():
-                    Bed.objects.create(
-                        room = self.room,
-                        number = 1,
-                        state = BedState.NORMAL,
-                    )
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Bed.objects.create(
+                    room=self.room,
+                    number=1,
+                    state=BedState.NORMAL,
+                )
 
     def test_seed_command_creates_data(self) -> None:
-            output = StringIO()
+        output = StringIO()
 
-            call_command("seed_housing", stdout = output)
+        call_command("seed_housing", stdout=output)
 
-            self.assertEqual(Building.objects.count(), 2)
-            self.assertEqual(Floor.objects.count(), 3)
-            self.assertEqual(Room.objects.count(), 5)
-            self.assertEqual(Bed.objects.count(), 8)
+        self.assertEqual(Building.objects.count(), 2)
+        self.assertEqual(Floor.objects.count(), 3)
+        self.assertEqual(Room.objects.count(), 5)
+        self.assertEqual(Bed.objects.count(), 8)
 
     def test_seed_command_is_idempotent(self) -> None:
-            call_command("seed_housing")
-            call_command("seed_housing")
+        call_command("seed_housing")
+        call_command("seed_housing")
 
-            self.assertEqual(Building.objects.count(), 2)
-            self.assertEqual(Floor.objects.count(), 3)
-            self.assertEqual(Room.objects.count(), 5)
-            self.assertEqual(Bed.objects.count(), 8)
+        self.assertEqual(Building.objects.count(), 2)
+        self.assertEqual(Floor.objects.count(), 3)
+        self.assertEqual(Room.objects.count(), 5)
+        self.assertEqual(Bed.objects.count(), 8)
 
 
 class HousingPermissionTest(TestCase):
@@ -169,9 +169,7 @@ class HousingPermissionTest(TestCase):
 
         self.client.force_authenticate(user=commandant)
 
-        response = self.client.delete(
-            f"/api/v1/housing/beds/{bed.pk}/"
-        )
+        response = self.client.delete(f"/api/v1/housing/beds/{bed.pk}/")
 
         self.assertEqual(response.status_code, 400)
 
