@@ -175,3 +175,208 @@ class HousingPermissionTest(TestCase):
 
         bed.refresh_from_db()
         self.assertEqual(bed.state, BedState.OUT_OF_SERVICE)
+
+    def test_student_can_view_but_cannot_update_building(self):
+        student = User.objects.create_user(
+            email="student_view@test.com",
+            password="test123",
+            first_name="Student",
+            last_name="View",
+            phone="5555555555",
+            role=User.Role.STUDENT,
+        )
+
+        self.client.force_authenticate(user=student)
+
+        response = self.client.get(
+            f"/api/v1/housing/buildings/{self.building.pk}/"
+        )
+        self.assertEqual(response.status_code, 200)
+
+        response = self.client.patch(
+            f"/api/v1/housing/buildings/{self.building.pk}/",
+            {"name": "Изменённый корпус"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+
+        self.building.refresh_from_db()
+        self.assertEqual(self.building.name, "Корпус B")
+    def test_security_can_view_only_assigned_buildings(self):
+        security = User.objects.create_user(
+            email="security@test.com",
+            password="test123",
+            first_name="Security",
+            last_name="Test",
+            phone="6666666666",
+            role=User.Role.SECURITY,
+        )
+
+        other_building = Building.objects.create(
+            name="Другой корпус",
+            address="Другой адрес",
+            commandant=self.commandant_a,
+        )
+
+        self.building.security.add(security)
+
+        self.client.force_authenticate(user=security)
+
+        # Охрана видит назначенный корпус.
+        response = self.client.get("/api/v1/housing/buildings/")
+
+        self.assertEqual(response.status_code, 200)
+
+        returned_ids = {
+            item["id"] for item in response.data["results"]
+        } if "results" in response.data else {
+            item["id"] for item in response.data
+        }
+
+        self.assertIn(self.building.id, returned_ids)
+        self.assertNotIn(other_building.id, returned_ids)
+
+    def test_security_cannot_update_building(self):
+        security = User.objects.create_user(
+            email="security_update@test.com",
+            password="test123",
+            first_name="Security",
+            last_name="Update",
+            phone="7777777777",
+            role=User.Role.SECURITY,
+        )
+
+        self.building.security.add(security)
+        self.client.force_authenticate(user=security)
+
+        response = self.client.patch(
+            f"/api/v1/housing/buildings/{self.building.pk}/",
+            {"name": "Изменённый корпус"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        self.building.refresh_from_db()
+        self.assertEqual(self.building.name, "Корпус B")
+
+    def test_commandant_cannot_retrieve_another_commandants_room(self):
+        floor = Floor.objects.create(
+            building=self.building,
+            number=1,
+        )
+
+        room = Room.objects.create(
+            floor=floor,
+            number="101",
+            room_type=RoomType.DOUBLE,
+            gender=RoomGender.MALE,
+        )
+
+        self.client.force_authenticate(user=self.commandant_a)
+
+        response = self.client.get(
+            f"/api/v1/housing/rooms/{room.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_commandant_cannot_retrieve_another_commandants_bed(self):
+        floor = Floor.objects.create(
+            building=self.building,
+            number=1,
+        )
+
+        room = Room.objects.create(
+            floor=floor,
+            number="102",
+            room_type=RoomType.DOUBLE,
+            gender=RoomGender.MALE,
+        )
+
+        bed = Bed.objects.create(
+            room=room,
+            number=1,
+            state=BedState.NORMAL,
+        )
+
+        self.client.force_authenticate(user=self.commandant_a)
+
+        response = self.client.get(
+            f"/api/v1/housing/beds/{bed.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_commandant_cannot_create_floor_in_another_building(self):
+        self.client.force_authenticate(user=self.commandant_a)
+
+        response = self.client.post(
+            "/api/v1/housing/floors/",
+            {
+                "building": self.building.pk,
+                "number": 1,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(
+            Floor.objects.filter(
+                building=self.building,
+                number=1,
+            ).exists()
+        )
+
+    def test_commandant_cannot_create_room_in_another_building(self):
+        floor = Floor.objects.create(
+            building=self.building,
+            number=1,
+        )
+
+        self.client.force_authenticate(user=self.commandant_a)
+
+        response = self.client.post(
+            "/api/v1/housing/rooms/",
+            {
+                "floor": floor.pk,
+                "number": "201",
+                "room_type": RoomType.DOUBLE,
+                "gender": RoomGender.MALE,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(
+            Room.objects.filter(floor=floor, number="201").exists()
+        )
+
+    def test_commandant_cannot_create_bed_in_another_building(self):
+        floor = Floor.objects.create(
+            building=self.building,
+            number=1,
+        )
+
+        room = Room.objects.create(
+            floor=floor,
+            number="301",
+            room_type=RoomType.DOUBLE,
+            gender=RoomGender.MALE,
+        )
+
+        self.client.force_authenticate(user=self.commandant_a)
+
+        response = self.client.post(
+            "/api/v1/housing/beds/",
+            {
+                "room": room.pk,
+                "number": 1,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(
+            Bed.objects.filter(room=room, number=1).exists()
+        )

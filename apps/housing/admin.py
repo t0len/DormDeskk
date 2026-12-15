@@ -27,6 +27,7 @@ class BedInline(admin.TabularInline):
 
 @admin.register(Building)
 class BuildingAdmin(admin.ModelAdmin):
+    list_select_related = ("commandant",)
     list_display = ("name", "address", "is_active", "commandant")
     list_filter = ("is_active",)
     search_fields = ("name", "address")
@@ -36,6 +37,7 @@ class BuildingAdmin(admin.ModelAdmin):
 
 @admin.register(Floor)
 class FloorAdmin(admin.ModelAdmin):
+    list_select_related = ("building",)
     list_display = ("building", "number")
     list_filter = ("building",)
     search_fields = ("building__name", "number")
@@ -44,6 +46,7 @@ class FloorAdmin(admin.ModelAdmin):
 
 @admin.register(Room)
 class RoomAdmin(admin.ModelAdmin):
+    list_select_related = ("floor", "floor__building")
     list_display = ("number", "floor", "room_type", "gender")
     list_filter = ("floor__building", "room_type", "gender")
     search_fields = ("number", "floor__building__name")
@@ -52,6 +55,7 @@ class RoomAdmin(admin.ModelAdmin):
 
 @admin.register(Bed)
 class BedAdmin(admin.ModelAdmin):
+    list_select_related = ("room", "room__floor", "room__floor__building")
     list_display = ("room", "number", "state")
     list_filter = ("state", "room__room_type", "room__floor__building")
     search_fields = ("room__number", "room__floor__building__name")

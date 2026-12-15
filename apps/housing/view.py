@@ -60,8 +60,10 @@ class RoomDetailView(DetailView):
             status=ResidencyStatus.ACTIVE,
             start_date__lte=today,
         ).filter(
-            Q(planned_end_date__gte=today)
-            | Q(actual_end_date__gte=today)
+            Q(
+                actual_end_date__isnull=True,
+                planned_end_date__gte=today,
+            ) | Q(actual_end_date__gte=today)
         )
 
         beds = room.beds.annotate(

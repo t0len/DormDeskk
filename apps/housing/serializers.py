@@ -30,7 +30,12 @@ class FloorReadSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Floor
-        fields = "__all__"
+        fields = (
+            "id",
+            "building",
+            "number",
+            "rooms",
+        )
 
 
 class BuildingReadSerializer(serializers.ModelSerializer):
@@ -38,14 +43,21 @@ class BuildingReadSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Building
-        fields = "__all__"
+        fields = (
+            "id",
+            "name",
+            "address",
+            "description",
+            "is_active",
+            "floors",
+        )
 
 
 class BuildingWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Building
         fields = "__all__"
-        read_only_fields = ()
+        read_only_fields = ("commandant",)
 
     def validate(self, attrs):
         user = self.context["request"].user
@@ -78,7 +90,12 @@ class BuildingWriteSerializer(serializers.ModelSerializer):
 class BedReadSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bed
-        fields = "__all__"
+        fields = (
+            "id",
+            "room",
+            "number",
+            "state",
+        )
 
 
 class RoomReadSerializer(serializers.ModelSerializer):
@@ -86,7 +103,14 @@ class RoomReadSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Room
-        fields = "__all__"
+        fields = (
+            "id",
+            "floor",
+            "number",
+            "room_type",
+            "gender",
+            "beds",
+        )
 
 
 class RoomWriteSerializer(serializers.ModelSerializer):

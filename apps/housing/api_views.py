@@ -2,10 +2,12 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError
 
 from django.db.models import Q
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 
 from apps.abstracts.rate_limit import rate_limit
 from apps.housing.constants import BedState
@@ -34,7 +36,7 @@ from apps.users.models import User
 
 class HousingBaseViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
-        queryset = self.queryset
+        queryset = self.queryset.all().order_by("pk")
         user = self.request.user
 
         if not user.is_authenticated:
@@ -97,7 +99,9 @@ class HousingBaseViewSet(viewsets.ModelViewSet):
 
 
 class BuildingViewSet(HousingBaseViewSet):
-    queryset = Building.objects.prefetch_related("floors")
+    queryset = Building.objects.prefetch_related(
+        "floors__room",
+    )
 
     def get_queryset(self):
         queryset = super().get_queryset()
@@ -105,7 +109,14 @@ class BuildingViewSet(HousingBaseViewSet):
         is_active = self.request.query_params.get("is_active")
 
         if is_active is not None:
-            queryset = queryset.filter(is_active=is_active.lower() == "true")
+            value = is_active.lower()
+
+            if value not in ("true", "false"):
+                raise ValidationError({
+                    "is_active": "Use 'true' or 'false'."
+                })
+
+            queryset = queryset.filter(is_active=(value == "true"))
 
         return queryset
     
@@ -157,10 +168,20 @@ class BuildingViewSet(HousingBaseViewSet):
             state=BedState.OUT_OF_SERVICE,
         ).count()
 
+        today = timezone.localdate()
+
         occupied_beds_ids = (
             Residency.objects.filter(
                 status=ResidencyStatus.ACTIVE,
                 bed__room__floor__building=building,
+                start_date__lte=today,
+            )
+            .filter(
+                Q(
+                    actual_end_date__isnull=True,
+                    planned_end_date__gte=today,
+                )
+                | Q(actual_end_date__gte=today)
             )
             .values_list("bed_id", flat=True)
             .distinct()
