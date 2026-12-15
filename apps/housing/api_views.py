@@ -4,6 +4,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from django.db.models import Q
+from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
 from apps.abstracts.rate_limit import rate_limit
@@ -96,9 +97,18 @@ class HousingBaseViewSet(viewsets.ModelViewSet):
 
 
 class BuildingViewSet(HousingBaseViewSet):
-    queryset = Building.objects.prefetch_related(
-        "floors",
-    )
+    queryset = Building.objects.prefetch_related("floors")
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        is_active = self.request.query_params.get("is_active")
+
+        if is_active is not None:
+            queryset = queryset.filter(is_active=is_active.lower() == "true")
+
+        return queryset
+    
     serializer_class = BuildingWriteSerializer
 
     def get_serializer_class(self):
@@ -185,6 +195,17 @@ class FloorViewSet(HousingBaseViewSet):
     ).prefetch_related(
         "room",
     )
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        building_id = self.request.query_params.get("building")
+
+        if building_id:
+            queryset = queryset.filter(building_id=building_id)
+
+        return queryset
+
     serializer_class = FloorWriteSerializer
 
     def get_serializer_class(self):
@@ -217,6 +238,25 @@ class RoomViewSet(HousingBaseViewSet):
     ).prefetch_related(
         "beds",
     )
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        floor_id = self.request.query_params.get("floor")
+        room_type = self.request.query_params.get("room_type")
+        gender = self.request.query_params.get("gender")
+
+        if floor_id:
+            queryset = queryset.filter(floor_id=floor_id)
+
+        if room_type:
+            queryset = queryset.filter(room_type=room_type)
+
+        if gender:
+            queryset = queryset.filter(gender=gender)
+
+        return queryset
+
     serializer_class = RoomWriteSerializer
 
     def get_serializer_class(self):
@@ -245,6 +285,25 @@ class RoomViewSet(HousingBaseViewSet):
 
 class BedViewSet(HousingBaseViewSet):
     queryset = Bed.objects.select_related("room__floor__building").all()
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        room_id = self.request.query_params.get("room")
+        building_id = self.request.query_params.get("building")
+        state = self.request.query_params.get("state")
+
+        if room_id:
+            queryset = queryset.filter(room_id=room_id)
+
+        if building_id:
+            queryset = queryset.filter(room__floor__building_id=building_id)
+
+        if state:
+            queryset = queryset.filter(state=state)
+
+        return queryset
+
     serializer_class = BedWriteSerializer
 
     def get_serializer_class(self):
@@ -255,7 +314,10 @@ class BedViewSet(HousingBaseViewSet):
 
     def update_occupancy_cache(self, bed):
         building_id = bed.room.floor.building_id
-        rebuild_building_occupancy.delay(building_id)
+
+        transaction.on_commit(
+            lambda: rebuild_building_occupancy.delay(building_id)
+        )
 
     def perform_create(self, serializer):
         bed = serializer.save()
@@ -277,8 +339,12 @@ class BedViewSet(HousingBaseViewSet):
             bed.state = BedState.OUT_OF_SERVICE
             bed.save(update_fields=["state"])
 
-            rebuild_building_occupancy.delay(building_id)
-            notify_commandant_bed_out_of_service.delay(bed.id)
+            transaction.on_commit(
+                lambda: rebuild_building_occupancy.delay(building_id)
+            )
+            transaction.on_commit(
+                lambda: notify_commandant_bed_out_of_service.delay(bed.id)
+            )
 
             return Response(
                 {"detail": _("Bed is occupied")},
@@ -286,7 +352,10 @@ class BedViewSet(HousingBaseViewSet):
             )
 
         bed.delete()
-        rebuild_building_occupancy.delay(building_id)
+
+        transaction.on_commit(
+            lambda: rebuild_building_occupancy.delay(building_id)
+        )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -338,13 +407,21 @@ class BedViewSet(HousingBaseViewSet):
         bed = self.get_object()
         bed.state = BedState.OUT_OF_SERVICE
         bed.save()
-        rebuild_building_occupancy.delay(bed.room.floor.building_id)
+
+        building_id = bed.room.floor.building_id
+
+        transaction.on_commit(
+            lambda: rebuild_building_occupancy.delay(building_id)
+        )
 
         active_residency = bed.residencies.filter(
             status=ResidencyStatus.ACTIVE
         ).exists()
+
         if active_residency:
-            notify_commandant_bed_out_of_service.delay(bed.id)
+            transaction.on_commit(
+                lambda: notify_commandant_bed_out_of_service.delay(bed.id)
+            )
 
         return Response(
             {
@@ -359,7 +436,12 @@ class BedViewSet(HousingBaseViewSet):
         bed = self.get_object()
         bed.state = BedState.NORMAL
         bed.save()
-        rebuild_building_occupancy.delay(bed.room.floor.building_id)
+
+        building_id = bed.room.floor.building_id
+
+        transaction.on_commit(
+            lambda: rebuild_building_occupancy.delay(building_id)
+        )
 
         return Response(
             {

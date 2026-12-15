@@ -108,6 +108,7 @@ class BedWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Bed
         fields = "__all__"
+        read_only_fields = ("state",)
 
     def validate_room(self, room):
         user = self.context["request"].user

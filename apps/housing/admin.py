@@ -43,7 +43,7 @@ class FloorAdmin(admin.ModelAdmin):
 
 
 @admin.register(Room)
-class RoomAdmiin(admin.ModelAdmin):
+class RoomAdmin(admin.ModelAdmin):
     list_display = ("number", "floor", "room_type", "gender")
     list_filter = ("floor__building", "room_type", "gender")
     search_fields = ("number", "floor__building__name")
