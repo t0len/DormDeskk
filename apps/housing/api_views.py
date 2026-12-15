@@ -1,31 +1,34 @@
-from django.utils.translation import gettext_lazy as _
-from django.db.models import Q
-
-from rest_framework import viewsets, status
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
-from apps.housing.models import Building, Floor, Room, Bed
-from apps.housing.serializers import (
-    BuildingWriteSerializer,
-    BuildingReadSerializer,
-    FloorWriteSerializer,
-    FloorReadSerializer,
-    RoomWriteSerializer,
-    RoomReadSerializer,
-    BedWriteSerializer,
-    AvailableBedsSerializer,
-    BuildingOccupancySerializer,
-    BedReadSerializer
-)
-from apps.residency.models import Residency
-from apps.residency.constants import ResidencyStatus
-from apps.housing.constants import BedState
-from apps.users.models import User
-from apps.housing.permissions import IsBuildingCommandant, IsBuildingSecurity
-from apps.housing.tasks import (notify_commandant_bed_out_of_service, rebuild_building_occupancy)
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+
 from apps.abstracts.rate_limit import rate_limit
+from apps.housing.constants import BedState
+from apps.housing.models import Bed, Building, Floor, Room
+from apps.housing.permissions import IsBuildingCommandant, IsBuildingSecurity
+from apps.housing.serializers import (
+    AvailableBedsSerializer,
+    BedReadSerializer,
+    BedWriteSerializer,
+    BuildingOccupancySerializer,
+    BuildingReadSerializer,
+    BuildingWriteSerializer,
+    FloorReadSerializer,
+    FloorWriteSerializer,
+    RoomReadSerializer,
+    RoomWriteSerializer,
+)
+from apps.housing.tasks import (
+    notify_commandant_bed_out_of_service,
+    rebuild_building_occupancy,
+)
+from apps.residency.constants import ResidencyStatus
+from apps.residency.models import Residency
+from apps.users.models import User
 
 
 class HousingBaseViewSet(viewsets.ModelViewSet):
@@ -33,6 +36,8 @@ class HousingBaseViewSet(viewsets.ModelViewSet):
         queryset = self.queryset
         user = self.request.user
 
+        if not user.is_authenticated:
+            return queryset.none()
 
         if user.role == User.Role.COMMANDANT:
             if self.basename == "building":
@@ -64,11 +69,18 @@ class HousingBaseViewSet(viewsets.ModelViewSet):
             return queryset
 
         return queryset.none()
-    
-            
+
+
     def get_permissions(self):
         if self.request.method in ("GET", "HEAD", "OPTIONS"):
+            if (
+                self.request.user.is_authenticated
+                and self.request.user.role == User.Role.SECURITY
+                ):
+                return [IsAuthenticated(), IsBuildingSecurity()]
+
             return [IsAuthenticated()]
+
         return [IsAuthenticated(), IsBuildingCommandant()]
 
     def has_residence(self, obj ):
@@ -85,7 +97,9 @@ class HousingBaseViewSet(viewsets.ModelViewSet):
 
 
 class BuildingViewSet(HousingBaseViewSet):
-    queryset = Building.objects.all()
+    queryset = Building.objects.prefetch_related(
+        "floors",
+    )
     serializer_class = BuildingWriteSerializer
 
     def get_serializer_class(self):
@@ -146,7 +160,7 @@ class BuildingViewSet(HousingBaseViewSet):
             room__floor__building = building,
             state = BedState.NORMAL
         ).exclude(
-            id__in = occupied_beds_ids 
+            id__in = occupied_beds_ids
         ).count()
 
         data = {
@@ -162,7 +176,11 @@ class BuildingViewSet(HousingBaseViewSet):
         return Response(serializer.data)
 
 class FloorViewSet(HousingBaseViewSet):
-    queryset = Floor.objects.select_related("building").all()
+    queryset = Floor.objects.select_related(
+            "building",
+        ).prefetch_related(
+            "room",
+        )
     serializer_class = FloorWriteSerializer
 
     def get_serializer_class(self):
@@ -185,7 +203,11 @@ class FloorViewSet(HousingBaseViewSet):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 class RoomViewSet(HousingBaseViewSet):
-    queryset = Room.objects.select_related("floor__building").all()
+    queryset = Room.objects.select_related(
+        "floor__building",
+    ).prefetch_related(
+        "beds",
+    )
     serializer_class = RoomWriteSerializer
 
     def get_serializer_class(self):
@@ -196,15 +218,15 @@ class RoomViewSet(HousingBaseViewSet):
 
     def destroy(self, request, *args, **kwargs):
             obj = self.get_object()
-    
+
             if self.has_residence(obj):
                 return Response(
                     {"detail": _("Object has associated residencies and cannot be deleted.")},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-    
+
             obj.delete()
-    
+
             return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -281,7 +303,7 @@ class BedViewSet(HousingBaseViewSet):
             status = ResidencyStatus.ACTIVE,
             start_date__lte = selected_date,
         ).filter(
-            Q(planned_end_date__gte=selected_date)
+            Q(actual_end_date__isnull=True, planned_end_date__gte=selected_date)
             | Q(actual_end_date__gte=selected_date)
         ).values_list("bed_id", flat = True)
 

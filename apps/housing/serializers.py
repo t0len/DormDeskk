@@ -1,12 +1,32 @@
-from django.utils.translation import gettext_lazy as _
-
 from rest_framework import serializers
 
-from apps.housing.models import Building, Floor, Room, Bed
+from django.utils.translation import gettext_lazy as _
+
+from apps.housing.models import Bed, Building, Floor, Room
 from apps.users.models import User
 
 
+class FloorWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Floor
+        fields = "__all__"
+
+    def validate_building(self, building):
+        user = self.context["request"].user
+
+        if building.commandant_id != user.id:
+            raise serializers.ValidationError(
+                _("You are not the commandant of this building.")
+            )
+        return building
+
 class FloorReadSerializer(serializers.ModelSerializer):
+    rooms = serializers.PrimaryKeyRelatedField(
+        many=True,
+        read_only=True,
+        source="room",
+    )
+
     class Meta:
         model = Floor
         fields = "__all__"
@@ -50,30 +70,6 @@ class BuildingWriteSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class FloorWriteSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Floor
-        fields = "__all__"
-
-    def validate_building(self, building):
-        user = self.context["request"].user
-
-        if building.commandant_id != user.id:
-            raise serializers.ValidationError(
-                _("You are not the commandant of this building.")
-            )
-        return building
-
-class FloorReadSerializer(serializers.ModelSerializer):
-    rooms = serializers.PrimaryKeyRelatedField(
-        many=True,
-        read_only=True,
-        source="room",
-    )
-
-    class Meta:
-        model = Floor
-        fields = "__all__"
 
 class BedReadSerializer(serializers.ModelSerializer):
     class Meta:

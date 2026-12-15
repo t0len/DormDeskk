@@ -1,4 +1,4 @@
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 from apps.users.models import User
 
@@ -15,7 +15,7 @@ class IsBuildingCommandant(BasePermission):
         building = self.get_building(obj)
 
         return (
-            building is not None 
+            building is not None
             and building.commandant_id == request.user.id
         )
 
@@ -48,4 +48,3 @@ class IsBuildingSecurity(BasePermission):
             and building.security.filter( pk = request.user.pk).exists()
         )
 
-    

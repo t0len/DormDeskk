@@ -1,18 +1,17 @@
-from io import StringIO
 from datetime import date, timedelta
+from io import StringIO
+
+from rest_framework.test import APIClient
 
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-from rest_framework.test import APIClient
-from apps.users.models import User
-
-from apps.residency.models import Residency
-from apps.residency.constants import ResidencyStatus
-
 from apps.housing.constants import BedState, RoomGender, RoomType
 from apps.housing.models import Bed, Building, Floor, Room
+from apps.residency.constants import ResidencyStatus
+from apps.residency.models import Residency
+from apps.users.models import User
 
 
 class HousingModelTest(TestCase):

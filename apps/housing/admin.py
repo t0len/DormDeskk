@@ -1,13 +1,14 @@
 from django.contrib import admin
 from django.db import transaction
 
-from apps.residency.constants import ResidencyStatus
-from apps.housing.tasks import (
-    rebuild_building_occupancy,
-    notify_commandant_bed_out_of_service,
-)
 from apps.housing.constants import BedState
-from apps.housing.models import Room, Bed, Building, Floor
+from apps.housing.models import Bed, Building, Floor, Room
+from apps.housing.tasks import (
+    notify_commandant_bed_out_of_service,
+    rebuild_building_occupancy,
+)
+from apps.residency.constants import ResidencyStatus
+
 
 class FloorInline(admin.TabularInline):
     model = Floor

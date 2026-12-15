@@ -1,14 +1,15 @@
 import logging
-from redis.exceptions import RedisError
+
 from celery import shared_task
+from redis.exceptions import RedisError
 
-from django.core.mail import send_mail
 from django.core.cache import cache
+from django.core.mail import send_mail
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
-from django.db.models import Q, Exists, OuterRef
 
-from apps.housing.models import Bed
 from apps.housing.constants import BedState
+from apps.housing.models import Bed
 from apps.residency.constants import ResidencyStatus
 from apps.residency.models import Residency
 
@@ -99,8 +100,8 @@ def rebuild_building_occupancy(building_id):
         status = ResidencyStatus.ACTIVE,
         start_date__lte = today
     ).filter(
-        Q(planned_end_date__gte=today)
-        | Q(actual_end_date__gte=today)
+        Q(actual_end_date__isnull=True, planned_end_date__gte=today)
+    |   Q(actual_end_date__gte=today)
     )
 
     free_beds = Bed.objects.filter(

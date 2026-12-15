@@ -1,7 +1,11 @@
 from rest_framework.routers import DefaultRouter
 
-from apps.housing.api_views import BuildingViewSet, FloorViewSet, RoomViewSet, BedViewSet
-
+from apps.housing.api_views import (
+    BedViewSet,
+    BuildingViewSet,
+    FloorViewSet,
+    RoomViewSet,
+)
 
 router = DefaultRouter()
 

@@ -4,11 +4,12 @@ from typing import Any
 from django.db.models import QuerySet
 from django.views.generic import DetailView, ListView
 
-from apps.housing.models import Building, Room, Bed
+from apps.housing.models import Building, Room
 from apps.residency.services import bed_is_occupied
 
+
 class BuildingListView(ListView):
-    model = Building 
+    model = Building
     template_name = "housing/building_list.html"
     context_object_name = "buildings"
 
@@ -36,7 +37,7 @@ class RoomDetailView(DetailView):
 
     def get_context_data(self, **kwargs) -> dict[str,Any]:
         context = super().get_context_data(**kwargs)
-        room = self.object 
+        room = self.object
         today = date.today()
 
         beds_with_status =[]
