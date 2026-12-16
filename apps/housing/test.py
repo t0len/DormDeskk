@@ -188,9 +188,7 @@ class HousingPermissionTest(TestCase):
 
         self.client.force_authenticate(user=student)
 
-        response = self.client.get(
-            f"/api/v1/housing/buildings/{self.building.pk}/"
-        )
+        response = self.client.get(f"/api/v1/housing/buildings/{self.building.pk}/")
         self.assertEqual(response.status_code, 200)
 
         response = self.client.patch(
@@ -202,6 +200,7 @@ class HousingPermissionTest(TestCase):
 
         self.building.refresh_from_db()
         self.assertEqual(self.building.name, "Корпус B")
+
     def test_security_can_view_only_assigned_buildings(self):
         security = User.objects.create_user(
             email="security@test.com",
@@ -227,11 +226,11 @@ class HousingPermissionTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
-        returned_ids = {
-            item["id"] for item in response.data["results"]
-        } if "results" in response.data else {
-            item["id"] for item in response.data
-        }
+        returned_ids = (
+            {item["id"] for item in response.data["results"]}
+            if "results" in response.data
+            else {item["id"] for item in response.data}
+        )
 
         self.assertIn(self.building.id, returned_ids)
         self.assertNotIn(other_building.id, returned_ids)
@@ -275,9 +274,7 @@ class HousingPermissionTest(TestCase):
 
         self.client.force_authenticate(user=self.commandant_a)
 
-        response = self.client.get(
-            f"/api/v1/housing/rooms/{room.pk}/"
-        )
+        response = self.client.get(f"/api/v1/housing/rooms/{room.pk}/")
 
         self.assertEqual(response.status_code, 404)
 
@@ -302,9 +299,7 @@ class HousingPermissionTest(TestCase):
 
         self.client.force_authenticate(user=self.commandant_a)
 
-        response = self.client.get(
-            f"/api/v1/housing/beds/{bed.pk}/"
-        )
+        response = self.client.get(f"/api/v1/housing/beds/{bed.pk}/")
 
         self.assertEqual(response.status_code, 404)
 
@@ -348,9 +343,7 @@ class HousingPermissionTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
-        self.assertFalse(
-            Room.objects.filter(floor=floor, number="201").exists()
-        )
+        self.assertFalse(Room.objects.filter(floor=floor, number="201").exists())
 
     def test_commandant_cannot_create_bed_in_another_building(self):
         floor = Floor.objects.create(
@@ -377,6 +370,4 @@ class HousingPermissionTest(TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
-        self.assertFalse(
-            Bed.objects.filter(room=room, number=1).exists()
-        )
+        self.assertFalse(Bed.objects.filter(room=room, number=1).exists())

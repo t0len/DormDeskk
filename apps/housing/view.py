@@ -1,14 +1,12 @@
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import Exists, OuterRef, Prefetch, Q, QuerySet
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
-from django.db.models import Exists, OuterRef, Q, Prefetch
 
+from apps.housing.models import Building, Floor, Room
 from apps.residency.constants import ResidencyStatus
 from apps.residency.models import Residency
-from apps.housing.models import Building, Room, Floor
-from apps.residency.services import bed_is_occupied
 
 
 class BuildingListView(ListView):
@@ -63,12 +61,11 @@ class RoomDetailView(DetailView):
             Q(
                 actual_end_date__isnull=True,
                 planned_end_date__gte=today,
-            ) | Q(actual_end_date__gte=today)
+            )
+            | Q(actual_end_date__gte=today)
         )
 
-        beds = room.beds.annotate(
-            is_occupied=Exists(active_residencies)
-        )
+        beds = room.beds.annotate(is_occupied=Exists(active_residencies))
 
         context["beds_with_status"] = [
             {

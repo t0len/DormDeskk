@@ -1,13 +1,13 @@
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.exceptions import ValidationError
 
-from django.db.models import Q
 from django.db import transaction
-from django.utils.translation import gettext_lazy as _
+from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.abstracts.rate_limit import rate_limit
 from apps.housing.constants import BedState
@@ -112,14 +112,12 @@ class BuildingViewSet(HousingBaseViewSet):
             value = is_active.lower()
 
             if value not in ("true", "false"):
-                raise ValidationError({
-                    "is_active": "Use 'true' or 'false'."
-                })
+                raise ValidationError({"is_active": "Use 'true' or 'false'."})
 
             queryset = queryset.filter(is_active=(value == "true"))
 
         return queryset
-    
+
     serializer_class = BuildingWriteSerializer
 
     def get_serializer_class(self):
@@ -147,7 +145,8 @@ class BuildingViewSet(HousingBaseViewSet):
             return Response(
                 {
                     "detail": _(
-                        "Building has associated rooms or residencies. It has been deactivated instead of deleted."
+                        "Building has associated rooms or residencies. "
+                        "It has been deactivated instead of deleted."
                     )
                 },
             )
@@ -336,9 +335,7 @@ class BedViewSet(HousingBaseViewSet):
     def update_occupancy_cache(self, bed):
         building_id = bed.room.floor.building_id
 
-        transaction.on_commit(
-            lambda: rebuild_building_occupancy.delay(building_id)
-        )
+        transaction.on_commit(lambda: rebuild_building_occupancy.delay(building_id))
 
     def perform_create(self, serializer):
         bed = serializer.save()
@@ -360,9 +357,7 @@ class BedViewSet(HousingBaseViewSet):
             bed.state = BedState.OUT_OF_SERVICE
             bed.save(update_fields=["state"])
 
-            transaction.on_commit(
-                lambda: rebuild_building_occupancy.delay(building_id)
-            )
+            transaction.on_commit(lambda: rebuild_building_occupancy.delay(building_id))
             transaction.on_commit(
                 lambda: notify_commandant_bed_out_of_service.delay(bed.id)
             )
@@ -374,9 +369,7 @@ class BedViewSet(HousingBaseViewSet):
 
         bed.delete()
 
-        transaction.on_commit(
-            lambda: rebuild_building_occupancy.delay(building_id)
-        )
+        transaction.on_commit(lambda: rebuild_building_occupancy.delay(building_id))
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -431,9 +424,7 @@ class BedViewSet(HousingBaseViewSet):
 
         building_id = bed.room.floor.building_id
 
-        transaction.on_commit(
-            lambda: rebuild_building_occupancy.delay(building_id)
-        )
+        transaction.on_commit(lambda: rebuild_building_occupancy.delay(building_id))
 
         active_residency = bed.residencies.filter(
             status=ResidencyStatus.ACTIVE
@@ -460,9 +451,7 @@ class BedViewSet(HousingBaseViewSet):
 
         building_id = bed.room.floor.building_id
 
-        transaction.on_commit(
-            lambda: rebuild_building_occupancy.delay(building_id)
-        )
+        transaction.on_commit(lambda: rebuild_building_occupancy.delay(building_id))
 
         return Response(
             {

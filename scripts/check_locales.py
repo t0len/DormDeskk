@@ -91,10 +91,7 @@ def _count(text: str) -> tuple[int, int, int]:
 
         entries += 1
 
-        if any(
-            line.startswith("#,") and "fuzzy" in line.split(",")
-            for line in lines
-        ):
+        if any(line.startswith("#,") and "fuzzy" in line.split(",") for line in lines):
             fuzzy += 1
 
         translations = []
@@ -121,7 +118,7 @@ def _value(lines: list[str], keyword: str) -> str:
     for line in lines:
         if line.startswith(keyword):
             reading = True
-            collected.append(line[len(keyword):].strip().strip('"'))
+            collected.append(line[len(keyword) :].strip().strip('"'))
 
         elif reading and line.startswith('"'):
             collected.append(line.strip('"'))
