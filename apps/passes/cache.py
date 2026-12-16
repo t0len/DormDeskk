@@ -2,9 +2,10 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
+from redis.exceptions import RedisError
+
 from django.core.cache import cache
 from django.utils import timezone
-from redis.exceptions import RedisError
 
 from apps.abstracts.redis_keys import build_key
 from apps.passes.constants import (
@@ -40,9 +41,7 @@ def get_today_passes(
     try:
         cached = cache.get(key)
     except RedisError:
-        logger.warning(
-            "Redis is unavailable, today's passes are read from the DB"
-        )
+        logger.warning("Redis is unavailable, today's passes are read from the DB")
         return load(building_id)
 
     if isinstance(cached, dict) and cached.get(CACHE_DATE_FIELD) == today:
@@ -60,9 +59,7 @@ def get_today_passes(
             timeout=TODAY_CACHE_TTL_SECONDS,
         )
     except RedisError:
-        logger.warning(
-            "Redis is unavailable, today's passes were not cached"
-        )
+        logger.warning("Redis is unavailable, today's passes were not cached")
 
     return rows
 

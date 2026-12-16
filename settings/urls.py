@@ -14,7 +14,6 @@ urlpatterns = [
     path("housing/", include("apps.housing.urls")),
     path("residency/", include("apps.residency.urls", namespace="residency")),
     path("tickets/", include("apps.tickets.urls")),
-    path("passes/", include("apps.passes.urls")),
 ]
 
 if settings.DEBUG:

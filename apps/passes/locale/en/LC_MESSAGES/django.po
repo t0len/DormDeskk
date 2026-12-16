@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: dormdesk passes\n"
@@ -87,8 +88,12 @@ msgid "The visit date must be within the dates of your residency."
 msgstr "The visit date must be within the dates of your residency."
 
 #, python-format
-msgid "You cannot have more than %(limit)s pending or approved passes for future dates."
-msgstr "You cannot have more than %(limit)s pending or approved passes for future dates."
+msgid ""
+"You cannot have more than %(limit)s pending or approved passes for future "
+"dates."
+msgstr ""
+"You cannot have more than %(limit)s pending or approved passes for future "
+"dates."
 
 msgid "A day pass needs both the start and the end time."
 msgstr "A day pass needs both the start and the end time."
@@ -180,3 +185,36 @@ msgstr "Expired passes: %(count)s"
 #, python-format
 msgid "Done: %(count)s"
 msgstr "Done: %(count)s"
+
+msgid "As written in the guest's document."
+msgstr "As written in the guest's document."
+
+msgid "ID card or passport number of the guest."
+msgstr "ID card or passport number of the guest."
+
+msgid "The day of the visit; it must be inside the residency."
+msgstr "The day of the visit; it must be inside the residency."
+
+msgid "Only for a day pass: from 08:00."
+msgstr "Only for a day pass: from 08:00."
+
+msgid "Only for a day pass: until 22:00."
+msgstr "Only for a day pass: until 22:00."
+
+msgid "Guest"
+msgstr "Guest"
+
+msgid "Visit"
+msgstr "Visit"
+
+msgid "Review"
+msgstr "Review"
+
+msgid "Dates"
+msgstr "Dates"
+
+msgid "student"
+msgstr "student"
+
+msgid "building"
+msgstr "building"

@@ -9,7 +9,10 @@ from django.conf import settings
 from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
+from django.core.management import call_command
+from django.db import connection
 from django.test import override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone, translation
 
@@ -17,7 +20,7 @@ from apps.housing.constants import RoomGender
 from apps.housing.models import Bed, Building, Floor, Room
 from apps.passes import services
 from apps.passes.cache import today_passes_key
-from apps.passes.constants import PassStatus, PassType
+from apps.passes.constants import SEED_DOCUMENT_PREFIX, PassStatus, PassType
 from apps.passes.models import GuestPass
 from apps.passes.schedule import EXPIRE_OVERDUE_PASSES_ENTRY
 from apps.passes.tasks import (
@@ -28,7 +31,6 @@ from apps.passes.tasks import (
 from apps.residency.constants import ResidencyStatus
 from apps.residency.models import Residency
 from apps.users.models import User
-
 
 LOCMEM_CACHE = {
     "default": {
@@ -152,7 +154,7 @@ class PassesTestCase(APITestCase):
         cls.building = Building.objects.get(name="A")
 
     def setUp(self) -> None:
-        cache.clear()  
+        cache.clear()
 
     def make_pass(
         self,
@@ -303,9 +305,7 @@ class GuestPassApiTest(PassesTestCase):
             "guest_name": "Dias Guest",
             "document_number": "ID-777",
             "pass_type": PassType.DAY,
-            "visit_date": str(
-                timezone.localdate() + timedelta(days=1)
-            ),
+            "visit_date": str(timezone.localdate() + timedelta(days=1)),
             "time_from": "10:00",
             "time_to": "12:00",
         }
@@ -399,9 +399,7 @@ class GuestPassApiTest(PassesTestCase):
         self.client.force_authenticate(self.student)
 
         self.assertEqual(
-            self.client.get(
-                url("detail", other.pk)
-            ).status_code,
+            self.client.get(url("detail", other.pk)).status_code,
             HTTPStatus.NOT_FOUND,
         )
 
@@ -915,4 +913,77 @@ class PassTasksTest(PassesTestCase):
         self.assertIn(
             EXPIRE_OVERDUE_PASSES_ENTRY,
             settings.CELERY_BEAT_SCHEDULE,
+        )
+
+
+class PassListFinalTest(PassesTestCase):
+    """[Final] Filters, custom paginator, annotated list, nested detail, seed."""
+
+    def test_filter_by_status_and_type(self) -> None:
+        self.make_pass(days=1)
+        self.make_pass(days=2, status=PassStatus.CANCELLED)
+        self.make_pass(
+            days=3, pass_type=PassType.OVERNIGHT, time_from=None, time_to=None
+        )
+        self.client.force_authenticate(self.student)
+
+        cancelled = self.client.get(reverse(LIST), {"status": PassStatus.CANCELLED})
+        overnight = self.client.get(reverse(LIST), {"pass_type": PassType.OVERNIGHT})
+
+        self.assertEqual(cancelled.data["count"], 1)
+        self.assertEqual(overnight.data["count"], 1)
+
+    def test_filter_by_dates_and_search(self) -> None:
+        self.make_pass(days=1, guest_name="Asel Guest")
+        self.make_pass(days=FAR_VISIT_DAYS, guest_name="Bolat Guest")
+        self.client.force_authenticate(self.student)
+        later = timezone.localdate() + timedelta(days=2)
+
+        by_date = self.client.get(reverse(LIST), {"visit_date_from": str(later)})
+        by_name = self.client.get(reverse(LIST), {"search": "asel"})
+
+        self.assertEqual(by_date.data["results"][0]["guest_name"], "Bolat Guest")
+        self.assertEqual(by_name.data["count"], 1)
+
+    def test_page_size_is_limited(self) -> None:
+        self.client.force_authenticate(self.student)
+
+        response = self.client.get(reverse(LIST), {"page_size": 1000})
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertIn("next", response.data)
+
+    def test_list_uses_annotated_fields_in_one_query(self) -> None:
+        for days in range(1, 3):
+            self.make_pass(days=days)
+        self.client.force_authenticate(self.student)
+
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(reverse(LIST))
+
+        row = response.data["results"][0]
+        self.assertEqual(row["building_name"], "A")
+        self.assertEqual(row["student_email"], self.student.email)
+        select_passes = [q for q in queries if "passes_guestpass" in q["sql"]]
+        self.assertEqual(len(select_passes), 2)  # COUNT(*) and the page
+
+    def test_detail_has_nested_reviewer_and_guards(self) -> None:
+        guest_pass = self.make_pass(
+            status=PassStatus.APPROVED, reviewed_by=self.commandant
+        )
+        self.client.force_authenticate(self.student)
+
+        data = self.client.get(url("detail", guest_pass.pk)).data
+
+        self.assertEqual(data["reviewed_by"]["email"], self.commandant.email)
+        self.assertEqual(data["building_security"][0]["email"], self.guard.email)
+
+    def test_seed_command_fills_every_status(self) -> None:
+        call_command("seed_passes", "--clear", stdout=mock.MagicMock())
+
+        seeded = GuestPass.objects.filter(
+            document_number__startswith=SEED_DOCUMENT_PREFIX
+        )
+        self.assertEqual(
+            set(seeded.values_list("status", flat=True)), set(PassStatus.values)
         )

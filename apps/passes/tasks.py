@@ -127,7 +127,8 @@ def notify_security_approved_pass(pass_id: int) -> int:
                     "Guest: %(guest)s, document %(document)s.\n"
                     "Visit: %(date)s, %(time_from)s-%(time_to)s.\n"
                     "Building %(building)s, room %(room)s, student %(student)s."
-                ) % values,
+                )
+                % values,
                 settings.DEFAULT_FROM_EMAIL,
                 emails,
             )

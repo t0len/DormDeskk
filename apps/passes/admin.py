@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from typing import Any
 
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -19,35 +20,66 @@ REVIEW_ACTIONS = (
 )
 
 EDITABLE_BY_COMMANDANT = frozenset({"rejection_reason"})
+ADMIN_LIST_PER_PAGE = 25
+BUILDING_PATH = "residency__bed__room__floor__building"
 
 
 @admin.register(GuestPass)
 class GuestPassAdmin(admin.ModelAdmin):
     list_display = (
         "guest_name",
-        "residency",
+        "student_email",
+        "building_name",
         "pass_type",
         "visit_date",
         "status",
         "reviewed_by",
     )
-
+    list_display_links = ("guest_name",)
     list_filter = (
         "status",
         "pass_type",
         "visit_date",
+        (BUILDING_PATH, admin.RelatedOnlyFieldListFilter),
     )
-
     search_fields = (
         "guest_name",
         "document_number",
         "residency__student__email",
     )
-
     list_select_related = (
         "residency__student",
         "residency__bed__room__floor__building",
         "reviewed_by",
+    )
+    date_hierarchy = "visit_date"
+    ordering = ("-visit_date", "-pk")
+    list_per_page = ADMIN_LIST_PER_PAGE
+    show_full_result_count = False
+    fieldsets = (
+        (
+            gettext_lazy("Guest"),
+            {"fields": ("residency", "guest_name", "document_number")},
+        ),
+        (
+            gettext_lazy("Visit"),
+            {
+                "fields": (
+                    "pass_type",
+                    "visit_date",
+                    ("time_from", "time_to"),
+                    "student_comment",
+                )
+            },
+        ),
+        (
+            gettext_lazy("Review"),
+            {"fields": ("status", "reviewed_by", "rejection_reason")},
+        ),
+        (
+            gettext_lazy("Dates"),
+            {"fields": ("created_at", "updated_at"), "classes": ("collapse",)},
+        ),
     )
 
     actions = list(REVIEW_ACTIONS)
@@ -60,18 +92,14 @@ class GuestPassAdmin(admin.ModelAdmin):
             return passes
 
         if is_commandant(user):
-            return passes.filter(
-                residency__bed__room__floor__building__commandant=user
-            )
+            return passes.filter(residency__bed__room__floor__building__commandant=user)
 
         if is_security(user):
-            return passes.filter(
-                residency__bed__room__floor__building__security=user
-            )
+            return passes.filter(residency__bed__room__floor__building__security=user)
 
         return passes.none()
 
-    def get_actions(self, request: HttpRequest) -> dict:
+    def get_actions(self, request: HttpRequest) -> dict[str, Any]:
         actions = super().get_actions(request)
 
         if not _can_review(request.user):
@@ -91,8 +119,22 @@ class GuestPassAdmin(admin.ModelAdmin):
             if field.name not in EDITABLE_BY_COMMANDANT
         ]
 
+    @admin.display(
+        description=gettext_lazy("student"),
+        ordering="residency__student__email",
+    )
+    def student_email(self, obj: GuestPass) -> str:
+        return obj.residency.student.email
+
+    @admin.display(
+        description=gettext_lazy("building"),
+        ordering=f"{BUILDING_PATH}__name",
+    )
+    def building_name(self, obj: GuestPass) -> str:
+        return obj.get_building().name
+
     def has_add_permission(self, request: HttpRequest) -> bool:
-        return False  
+        return False
 
     def has_change_permission(
         self,
@@ -101,8 +143,10 @@ class GuestPassAdmin(admin.ModelAdmin):
     ) -> bool:
         return _can_review(request.user)
 
-    def has_delete_permission(self, request: HttpRequest, obj: GuestPass | None = None) -> bool:
-        return False  
+    def has_delete_permission(
+        self, request: HttpRequest, obj: GuestPass | None = None
+    ) -> bool:
+        return False
 
     @admin.action(description=gettext_lazy("Approve selected passes"))
     def approve_passes(

@@ -1,10 +1,10 @@
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import models
+from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -43,11 +43,13 @@ class GuestPass(TimeStampedModel):
     guest_name = models.CharField(
         _("guest full name"),
         max_length=GUEST_NAME_MAX_LENGTH,
+        help_text=_("As written in the guest's document."),
     )
 
     document_number = models.CharField(
         _("document number"),
         max_length=DOCUMENT_NUMBER_MAX_LENGTH,
+        help_text=_("ID card or passport number of the guest."),
     )
 
     pass_type = models.CharField(
@@ -57,18 +59,23 @@ class GuestPass(TimeStampedModel):
         default=PassType.DAY,
     )
 
-    visit_date = models.DateField(_("visit date"))
+    visit_date = models.DateField(
+        _("visit date"),
+        help_text=_("The day of the visit; it must be inside the residency."),
+    )
 
     time_from = models.TimeField(
         _("time from"),
         null=True,
         blank=True,
+        help_text=_("Only for a day pass: from 08:00."),
     )
 
     time_to = models.TimeField(
         _("time to"),
         null=True,
         blank=True,
+        help_text=_("Only for a day pass: until 22:00."),
     )
 
     status = models.CharField(
@@ -76,6 +83,7 @@ class GuestPass(TimeStampedModel):
         max_length=CHOICE_MAX_LENGTH,
         choices=PassStatus.choices,
         default=PassStatus.PENDING,
+        db_index=True,
     )
 
     student_comment = models.TextField(
@@ -101,16 +109,24 @@ class GuestPass(TimeStampedModel):
         verbose_name = _("guest pass")
         verbose_name_plural = _("guest passes")
         ordering = ["-visit_date", "-pk"]
+        get_latest_by = "created_at"
         indexes = [
             models.Index(fields=["visit_date", "status"]),
+            models.Index(fields=["residency", "status"]),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(time_from__isnull=True)
+                    | Q(time_to__isnull=True)
+                    | Q(time_from__lt=F("time_to"))
+                ),
+                name="passes_time_from_before_time_to",
+            ),
         ]
 
     def __str__(self) -> str:
-        return (
-            f"{self.guest_name} — "
-            f"{self.get_pass_type_display()} "
-            f"({self.visit_date})"
-        )
+        return f"{self.guest_name} — {self.get_pass_type_display()} ({self.visit_date})"
 
     def get_building(self) -> Building:
         """[Т2.4] The building of the pass: residency → bed → room → floor."""
@@ -157,9 +173,7 @@ class GuestPass(TimeStampedModel):
             return
 
         if self.visit_date and not (
-            residency.start_date
-            <= self.visit_date
-            <= residency.planned_end_date
+            residency.start_date <= self.visit_date <= residency.planned_end_date
         ):
             _add(
                 errors,
@@ -200,10 +214,7 @@ class GuestPass(TimeStampedModel):
             )
             return
 
-        if (
-            self.time_from < DAY_PASS_START
-            or self.time_to > DAY_PASS_END
-        ):
+        if self.time_from < DAY_PASS_START or self.time_to > DAY_PASS_END:
             _add(
                 errors,
                 "time_from",
@@ -227,8 +238,6 @@ class GuestPass(TimeStampedModel):
 
 def _add(errors: ErrorMap, field: str, message: object) -> None:
     error = (
-        message
-        if isinstance(message, ValidationError)
-        else ValidationError(message)
+        message if isinstance(message, ValidationError) else ValidationError(message)
     )
     errors.setdefault(field, []).append(error)
