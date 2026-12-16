@@ -1,5 +1,8 @@
 from rest_framework.routers import DefaultRouter
 
+from rest_framework.permissions import IsAuthenticated
+
+from apps.residency.permissions import IsResidencyOwner
 from django.urls import path
 
 from apps.residency.api_views import (
@@ -33,7 +36,13 @@ router.register(
 urlpatterns = [
     path(
         "my-room/",
-        ResidencyViewSet.as_view({"get": "my_room"}),
+        ResidencyViewSet.as_view(
+            {"get": "my_room"},
+            permission_classes=[
+                IsAuthenticated,
+                IsResidencyOwner,
+            ],
+        ),
         name="my-room",
     ),
     *router.urls,

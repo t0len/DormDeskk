@@ -1,3 +1,6 @@
+from rest_framework_simplejwt.tokens import AccessToken
+from apps.users.tokens import revoke_token
+
 from types import SimpleNamespace
 
 from apps.residency.api_views import HousingApplicationViewSet
@@ -996,4 +999,47 @@ class ResidencyAPITests(APITestCase):
             response.data["results"][0]["id"],
             first_id,
         )
+
+    def test_jwt_authentication(self) -> None:
+        token = AccessToken.for_user(self.student)
+
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {token}",
+        )
+
+        response = self.client.get(
+            f"{self.BASE_URL}applications/",
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        ids = [item["id"] for item in self.get_items(response)]
+
+        self.assertIn(self.application.pk, ids)
+        self.assertNotIn(self.other_application.pk, ids)
+
+    def test_revoked_jwt_is_rejected(self) -> None:
+        token = AccessToken.for_user(self.student)
+        revoke_token(token)
+
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {token}",
+        )
+
+        response = self.client.get(
+            f"{self.BASE_URL}applications/",
+        )
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_commandant_cannot_access_my_room(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        for url in (
+            f"{self.BASE_URL}my-room/",
+            f"{self.BASE_URL}residencies/my-room/",
+        ):
+            response = self.client.get(url)
+
+            self.assertEqual(response.status_code, 403)
 
