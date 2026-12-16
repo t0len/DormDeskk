@@ -1,8 +1,8 @@
 from rest_framework import serializers
 
 from django.utils.translation import gettext_lazy as _
-from apps.housing.models import Bed, Building, Room
 
+from apps.housing.models import Bed, Building, Room
 from apps.residency.constants import ApplicationStatus
 from apps.residency.models import (
     ApplicationStatusLog,
@@ -10,11 +10,13 @@ from apps.residency.models import (
     Residency,
 )
 
+
 class BuildingSummarySerializer(serializers.ModelSerializer):
     class Meta:
         model = Building
         fields = ("id", "name", "address")
         read_only_fields = fields
+
 
 class RoomSummarySerializer(serializers.ModelSerializer):
     building = BuildingSummarySerializer(
@@ -57,6 +59,7 @@ class ApplicationSummarySerializer(serializers.ModelSerializer):
         model = HousingApplication
         fields = ("id", "status")
         read_only_fields = fields
+
 
 class HousingApplicationSerializer(serializers.ModelSerializer):
     """Read-only representation of a housing application."""

@@ -1,8 +1,6 @@
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.routers import DefaultRouter
 
-from rest_framework.permissions import IsAuthenticated
-
-from apps.residency.permissions import IsResidencyOwner
 from django.urls import path
 
 from apps.residency.api_views import (
@@ -10,6 +8,7 @@ from apps.residency.api_views import (
     HousingApplicationViewSet,
     ResidencyViewSet,
 )
+from apps.residency.permissions import IsResidencyOwner
 
 app_name = "residency_api"
 

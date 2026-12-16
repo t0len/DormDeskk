@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from django.db.models import QuerySet
 from rest_framework import serializers
 from rest_framework.filters import BaseFilterBackend
 from rest_framework.request import Request
 from rest_framework.views import APIView
+
+from django.db.models import QuerySet
 
 from apps.residency.constants import (
     ApplicationStatus,
@@ -79,10 +80,7 @@ class ResidencyFilterBackend(BaseFilterBackend):
         if getattr(view, "action", None) != "list":
             return queryset
 
-        serializer_class = getattr(
-            view,
-            "filter_serializer_class",
-        )
+        serializer_class = view.filter_serializer_class
 
         serializer = serializer_class(
             data=request.query_params,

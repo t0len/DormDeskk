@@ -76,9 +76,7 @@ class ResidencyAdminBase(admin.ModelAdmin):
             return queryset
 
         if self.has_process_permission(request):
-            return queryset.filter(
-                **{self.building_lookup: request.user.pk}
-            )
+            return queryset.filter(**{self.building_lookup: request.user.pk})
 
         return queryset.none()
 
@@ -290,9 +288,7 @@ class ResidencyAdmin(ResidencyAdminBase):
 
 @admin.register(ApplicationStatusLog)
 class ApplicationStatusLogAdmin(ResidencyAdminBase):
-    building_lookup = (
-        "application__preferred_building__commandant_id"
-    )
+    building_lookup = "application__preferred_building__commandant_id"
 
     list_display = (
         "application",

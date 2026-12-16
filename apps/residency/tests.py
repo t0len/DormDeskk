@@ -219,7 +219,6 @@ class ResidencyRegressionTests(TestCase):
     def test_student_without_residency(self) -> None:
         self.assertIsNone(active_residency_for(self.other_student))
 
-
     def test_application_without_student_is_invalid(self) -> None:
         application = HousingApplication(
             preferred_building=self.building,
@@ -266,9 +265,7 @@ class ResidencyRegressionTests(TestCase):
 
         residency = self.create_residency()
         residency.status = ResidencyStatus.ENDED
-        residency.actual_end_date = (
-            timezone.localdate() + timedelta(days=1)
-        )
+        residency.actual_end_date = timezone.localdate() + timedelta(days=1)
 
         with self.assertRaises(ValidationError) as context:
             residency.full_clean()
@@ -278,7 +275,6 @@ class ResidencyRegressionTests(TestCase):
             context.exception.message_dict,
         )
 
-        
 
 class ResidencySerializerTests(TestCase):
     @classmethod

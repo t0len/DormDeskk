@@ -1,21 +1,13 @@
-from apps.residency.pagination import ResidencyPagination
 from rest_framework import mixins, status, viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from django.db.models import Count
-
-from apps.residency.filters import (
-    ApplicationStatusLogFilterSerializer,
-    HousingApplicationFilterSerializer,
-    ResidencyFilterBackend,
-    ResidencyFilterSerializer,
-)
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models import Count
 from django.utils.translation import gettext_lazy as _
 
 from apps.abstracts.rate_limit import rate_limit
@@ -27,11 +19,18 @@ from apps.residency.business import (
     reject_application,
 )
 from apps.residency.constants import ApplicationStatus
+from apps.residency.filters import (
+    ApplicationStatusLogFilterSerializer,
+    HousingApplicationFilterSerializer,
+    ResidencyFilterBackend,
+    ResidencyFilterSerializer,
+)
 from apps.residency.models import (
     ApplicationStatusLog,
     HousingApplication,
     Residency,
 )
+from apps.residency.pagination import ResidencyPagination
 from apps.residency.permissions import (
     CanViewApplicationStatusLog,
     IsApplicationOwner,
@@ -89,15 +88,19 @@ class HousingApplicationViewSet(
     def get_queryset(self):
         user = self.request.user
 
-        queryset = HousingApplication.objects.select_related(
-            "student",
-            "preferred_building",
-            "reviewed_by",
-        ).annotate(
-            status_log_count=Count("status_logs"),
-        ).order_by(
-            "-created_at",
-            "-pk",
+        queryset = (
+            HousingApplication.objects.select_related(
+                "student",
+                "preferred_building",
+                "reviewed_by",
+            )
+            .annotate(
+                status_log_count=Count("status_logs"),
+            )
+            .order_by(
+                "-created_at",
+                "-pk",
+            )
         )
 
         if is_student(user):

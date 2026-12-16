@@ -143,6 +143,4 @@ class Command(BaseCommand):
                     status=ResidencyStatus.ENDED,
                 )
 
-        self.stdout.write(
-            self.style.SUCCESS("Residency demo data is ready.")
-        )
+        self.stdout.write(self.style.SUCCESS("Residency demo data is ready."))

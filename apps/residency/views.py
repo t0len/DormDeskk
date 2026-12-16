@@ -37,9 +37,7 @@ class StudentRequiredMixin(
         user = self.request.user
 
         return (
-            user.is_authenticated
-            and user.is_active
-            and user.role == User.Role.STUDENT
+            user.is_authenticated and user.is_active and user.role == User.Role.STUDENT
         )
 
 
@@ -126,9 +124,7 @@ class HousingApplicationCancelView(
         application = super().get_object(queryset)
 
         if application.status != ApplicationStatus.PENDING:
-            raise PermissionDenied(
-                _("Only pending applications can be cancelled.")
-            )
+            raise PermissionDenied(_("Only pending applications can be cancelled."))
 
         return application
 

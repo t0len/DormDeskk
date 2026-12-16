@@ -1,45 +1,37 @@
-from django.core.management import call_command
-
-from django.conf import settings
-from django.core import mail
-
-from apps.housing.tasks import rebuild_building_occupancy
-from apps.residency.tasks import (
-    flag_overdue_residencies,
-    notify_application_decision,
-    notify_student_move_out,
-)
-
-from rest_framework_simplejwt.tokens import AccessToken
-from apps.users.tokens import revoke_token
-
-from types import SimpleNamespace
-
-from apps.residency.api_views import HousingApplicationViewSet
-from apps.residency.serializers import HousingApplicationSerializer
-
-from django.contrib import admin
-from django.test import RequestFactory
-from django.urls import reverse
-
 from datetime import date
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from rest_framework import status
 from rest_framework.test import APITestCase
+from rest_framework_simplejwt.tokens import AccessToken
 
+from django.conf import settings
+from django.contrib import admin
+from django.core import mail
 from django.core.cache import cache
-from django.test import override_settings
+from django.core.management import call_command
+from django.test import RequestFactory, override_settings
+from django.urls import reverse
 
 from apps.housing.constants import BedState, RoomGender, RoomType
 from apps.housing.models import Bed, Building, Floor, Room
+from apps.housing.tasks import rebuild_building_occupancy
+from apps.residency.api_views import HousingApplicationViewSet
 from apps.residency.constants import ApplicationStatus, ResidencyStatus
 from apps.residency.models import (
     ApplicationStatusLog,
     HousingApplication,
     Residency,
 )
+from apps.residency.serializers import HousingApplicationSerializer
+from apps.residency.tasks import (
+    flag_overdue_residencies,
+    notify_application_decision,
+    notify_student_move_out,
+)
 from apps.users.models import User
+from apps.users.tokens import revoke_token
 
 
 @override_settings(
@@ -561,7 +553,6 @@ class ResidencyAPITests(APITestCase):
 
         self.assertEqual(response.status_code, 429)
 
-
     def test_admin_commandant_queryset(self) -> None:
         request = RequestFactory().get("/admin/")
         request.user = self.commandant
@@ -583,12 +574,8 @@ class ResidencyAPITests(APITestCase):
         ):
             model_admin = admin.site._registry[model]
 
-            self.assertFalse(
-                model_admin.has_view_permission(request)
-            )
-            self.assertFalse(
-                model_admin.get_queryset(request).exists()
-            )
+            self.assertFalse(model_admin.has_view_permission(request))
+            self.assertFalse(model_admin.get_queryset(request).exists())
 
     def test_admin_status_log_is_read_only(self) -> None:
         request = RequestFactory().get("/admin/")
@@ -596,31 +583,18 @@ class ResidencyAPITests(APITestCase):
 
         model_admin = admin.site._registry[ApplicationStatusLog]
 
-        self.assertTrue(
-            model_admin.has_view_permission(request, self.log)
-        )
-        self.assertFalse(
-            model_admin.has_add_permission(request)
-        )
-        self.assertFalse(
-            model_admin.has_change_permission(request, self.log)
-        )
-        self.assertFalse(
-            model_admin.has_delete_permission(request, self.log)
-        )
+        self.assertTrue(model_admin.has_view_permission(request, self.log))
+        self.assertFalse(model_admin.has_add_permission(request))
+        self.assertFalse(model_admin.has_change_permission(request, self.log))
+        self.assertFalse(model_admin.has_delete_permission(request, self.log))
 
     def test_admin_approve_application(self) -> None:
         self.client.force_login(self.commandant)
 
-        url = reverse(
-            "admin:residency_housingapplication_changelist"
-        )
+        url = reverse("admin:residency_housingapplication_changelist")
 
         with (
-            patch(
-                "apps.residency.business."
-                "notify_application_decision.delay"
-            ) as task,
+            patch("apps.residency.business.notify_application_decision.delay") as task,
             self.captureOnCommitCallbacks(execute=True),
         ):
             response = self.client.post(
@@ -646,18 +620,14 @@ class ResidencyAPITests(APITestCase):
     def test_admin_move_out(self) -> None:
         self.client.force_login(self.commandant)
 
-        url = reverse(
-            "admin:residency_residency_changelist"
-        )
+        url = reverse("admin:residency_residency_changelist")
 
         with (
             patch(
-                "apps.residency.business."
-                "rebuild_building_occupancy.delay"
+                "apps.residency.business.rebuild_building_occupancy.delay"
             ) as cache_task,
             patch(
-                "apps.residency.business."
-                "notify_student_move_out.delay"
+                "apps.residency.business.notify_student_move_out.delay"
             ) as notify_task,
             self.captureOnCommitCallbacks(execute=True),
         ):
@@ -817,7 +787,6 @@ class ResidencyAPITests(APITestCase):
         )
         self.assertIsNone(response.context.get("residency"))
 
-
     def test_filter_applications_by_status(self) -> None:
         self.client.force_authenticate(user=self.student)
 
@@ -901,7 +870,6 @@ class ResidencyAPITests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
 
-
     def test_nested_building_details(self) -> None:
         self.client.force_authenticate(user=self.student)
 
@@ -949,7 +917,6 @@ class ResidencyAPITests(APITestCase):
             self.application.pk,
         )
 
-
     def test_application_status_log_count(self) -> None:
         self.client.force_authenticate(user=self.student)
 
@@ -965,7 +932,6 @@ class ResidencyAPITests(APITestCase):
             ).count(),
         )
 
-
     def test_application_query_optimization(self) -> None:
         self.other_application.preferred_building = self.building
         self.other_application.save()
@@ -980,7 +946,6 @@ class ResidencyAPITests(APITestCase):
             ).data
 
             self.assertEqual(len(data), 2)
-
 
     def test_custom_pagination(self) -> None:
         self.other_application.preferred_building = self.building
@@ -1148,9 +1113,7 @@ class ResidencyAPITests(APITestCase):
     def test_occupancy_cache_after_move_out(self) -> None:
         self.client.force_authenticate(user=self.commandant)
 
-        cache_key = (
-            f"housing:building:{self.building.pk}:free_beds"
-        )
+        cache_key = f"housing:building:{self.building.pk}:free_beds"
 
         with patch(
             "apps.housing.tasks.timezone.localdate",
@@ -1162,13 +1125,11 @@ class ResidencyAPITests(APITestCase):
 
             with (
                 patch(
-                    "apps.residency.business."
-                    "rebuild_building_occupancy.delay",
+                    "apps.residency.business.rebuild_building_occupancy.delay",
                     side_effect=rebuild_building_occupancy.run,
                 ),
                 patch(
-                    "apps.residency.business."
-                    "notify_student_move_out.delay",
+                    "apps.residency.business.notify_student_move_out.delay",
                 ),
                 self.captureOnCommitCallbacks(execute=True),
             ):
@@ -1204,4 +1165,3 @@ class ResidencyAPITests(APITestCase):
             ).count(),
             4,
         )
-

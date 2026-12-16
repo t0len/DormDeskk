@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from django.utils import timezone
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.abstracts.models import TimeStampedModel
@@ -156,13 +156,13 @@ class Residency(TimeStampedModel):
         if self.status == ResidencyStatus.ACTIVE:
             if self.student_id:
                 active_residency = Residency.objects.filter(
-                    student_id=self.student_id, 
+                    student_id=self.student_id,
                     status=ResidencyStatus.ACTIVE,
-            ).exclude(pk=self.pk)
-                
+                ).exclude(pk=self.pk)
+
                 if active_residency.exists():
                     raise ValidationError(
-                         _("The student already has an active residency.")
+                        _("The student already has an active residency.")
                     )
             try:
                 bed = self.bed if self.bed_id else None
@@ -170,22 +170,24 @@ class Residency(TimeStampedModel):
                 bed = None
 
             if bed is not None and bed.state != BedState.NORMAL:
-                raise ValidationError(
-                    {"bed": _("The selected bed is unavailable.")}
-                )
+                raise ValidationError({"bed": _("The selected bed is unavailable.")})
 
             if self.bed_id and self.start_date and self.planned_end_date:
-                overlapping = Residency.objects.filter(
-                    bed_id=self.bed_id,
-                    status=ResidencyStatus.ACTIVE,
-                    start_date__lte=self.planned_end_date,
-                ).filter(
-                    models.Q(actual_end_date__gte=self.start_date)
-                    | models.Q(
-                        actual_end_date__isnull=True,
-                        planned_end_date__gte=self.start_date,
+                overlapping = (
+                    Residency.objects.filter(
+                        bed_id=self.bed_id,
+                        status=ResidencyStatus.ACTIVE,
+                        start_date__lte=self.planned_end_date,
                     )
-                ).exclude(pk=self.pk)
+                    .filter(
+                        models.Q(actual_end_date__gte=self.start_date)
+                        | models.Q(
+                            actual_end_date__isnull=True,
+                            planned_end_date__gte=self.start_date,
+                        )
+                    )
+                    .exclude(pk=self.pk)
+                )
 
                 if overlapping.exists():
                     raise ValidationError(
@@ -212,11 +214,7 @@ class Residency(TimeStampedModel):
 
             if self.actual_end_date > timezone.localdate():
                 raise ValidationError(
-                    {
-                        "actual_end_date": _(
-                            "The move out date cannot be in the future."
-                        )
-                    }
+                    {"actual_end_date": _("The move out date cannot be in the future.")}
                 )
 
     def save(self, *args: Any, **kwargs: Any) -> None:
