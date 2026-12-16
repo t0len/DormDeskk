@@ -1,221 +1,210 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: dormdesk\n"
-"Language: en\n"
+"Language: kk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-
-
-msgid "A student profile belongs only to a user with the student role"
-msgstr "студенттік Профиль тек студент рөлімен Пайдаланушыға тиесілі"
-
-msgid "A student profile has not been created yet"
-msgstr "студенттік Профиль әлі жасалған жоқ"
-
-msgid "A student profile has not been created yet. A commandant adds it in the admin"
-msgstr". Студенттің профилі әлі жасалған жоқ. Әкімші оны "әкімшіге"қосады.
-
-msgid "A superuser must have is_staff=True."
-хабарлама: "суперпайдаланушының is_staff=True мәні болуы керек".
-
-msgid "A superuser must have is_superuser=True."
-msgstr " суперпайдаланушыда is_superuser=True болуы керек."
-
-msgid "a user with this email already exists."
-msgstr " мұндай электрондық пошта мекенжайы бар пайдаланушы бұрыннан бар."
-
-msgid "An email is required."
-msgstr " электрондық пошта мекенжайын көрсету қажет."
-
-msgid "Authentication is required for this limit"
-msgstr "Бұл шектеу үшін аутентификация қажет"
-
-msgid "Commandant"
-msgstr "Комендант"
-
-msgid "Course"
-msgstr"Курс"
-
-msgid "Course must be from %(min_course)s to %(max_course)s."
-msgstr"Курс %(min_course)s-ден %(max_course)s-ге дейін болуы керек."
-
-msgid "Dates"
-msgstr"күндер"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
 msgid "Deactivate selected users"
-msgstr"Таңдалған пайдаланушыларды өшіру"
+msgstr "Таңдалған пайдаланушыларды өшіру"
 
-msgid "Email"
-msgstr "Email"
-
-msgid "English"
-msgstr"ағылшын"
-
-msgid "Faculty"
-msgstr"факультеті"
-
-msgid "First_name"
-msgstr"аты"
-
-msgid "Group"
-msgstr"топ"
-
-msgid "If the account exists, a code was sent."
-msgstr " егер есептік жазба болса, сізге код жіберілді."
-
-msgid "Invalid email or password"
-msgstr"қате электрондық пошта немесе құпия сөз"
-
-msgid "Kazakh"
-msgstr"қазақша"
-
-msgid "Last name"
-msgstr "Тегі"
-
-msgid "Only a commandant can deactivate a user"
-msgstr "тек комендант пайдаланушыны өшіре алады"
-
-msgid "Password"
-msgstr "Құпия сөз"
-
-msgid "Password changed"
-msgstr"Құпия сөз өзгертілді"
+msgid "Personal info"
+msgstr "Жеке деректер"
 
 msgid "Permissions"
-msgstr"кіру құқықтары"
+msgstr "Қол жеткізу құқықтары"
 
-msgid "Personal data"
-msgstr"жеке деректер"
+msgid "Dates"
+msgstr "Күндер"
 
-msgid "Phone"
-msgstr"Телефон"
+msgid "Study"
+msgstr "Оқу"
 
-msgid "Profile updated"
-msgstr"Профиль жаңартылды"
+msgid "A student profile has not been created yet."
+msgstr "Студент профилі әлі жасалмаған."
 
-msgid "Registration was successful"
-msgstr"тіркеу сәтті өтті"
+msgid "If the account exists, a code was sent."
+msgstr "Егер аккаунт бар болса, код жіберілді."
 
-msgid "Remove the student profile before changing the role"
-msgstr "рөлді өзгертпес бұрын оқушының профилін жойыңыз"
+msgid "Invalid email or password."
+msgstr "Email немесе құпиясөз қате."
 
-msgid "Repeat password"
-msgstr"құпия сөзді қайталаңыз"
-
-msgid "Russian"
-msgstr "орыс"
-
-msgid "Security"
-msgstr"қауіпсіздік"
-
-msgid "Student"
-msgstr"Студент"
-
-msgid "Student number"
-msgstr "Студенттік нөмір"
-
-msgid "Student without a profile"
-msgstr"Профильсіз Студент"
-
-msgid "The Authorization header must be Bearer <token>."
-msgstr " Authorization тақырыбы Bearer <Token > түрінде болуы керек."
-
-
-msgid "The cache is unavailable"
-msgstr"Кэш қол жетімді емес"
-
-msgid "The code is invalid or expired"
-msgstr"Код жарамсыз немесе мерзімі өткен"
-
-msgid "The password for %(email)s was changed"
-msgstr"%(электрондық пошта)S үшін құпия сөз өзгертілді"
-
-msgid "The password is stored as a hash. Change it with a separate form."
-msgstr " Құпия сөз хэш ретінде сақталады. Оны бөлек пішінмен өзгертіңіз."
-
-
-msgid "The passwords do not match"
-msgstr "парольдер сәйкес келмейді"
-
-msgid "The token is invalid or expired"
-msgstr"Токен жарамсыз немесе мерзімі өткен"
-
-msgid "These students have no profile:\n%(students)s"
-msgstr "Бұл студенттердің профилі жоқ: \n%(студенттер)s"
-
-msgid "This student has an active residency"
-msgstr "Бұл студенттің жарамды тұруға рұқсаты бар"
-
-msgid "This student number is already registered."
-msgstr "Бұл студент нөмірі тіркелген."
-
-msgid "This user is already inactive"
-msgstr "Бұл пайдаланушы қазірдің өзінде белсенді емес"
+msgid "The code is invalid or expired."
+msgstr "Код қате немесе мерзімі өткен."
 
 msgid "Users"
-msgstr"тым көп сұраулар"
+msgstr "Пайдаланушылар"
 
-msgid "Users"
-msgstr"пайдаланушылар"
+msgid "The token has been revoked"
+msgstr "Токен кері қайтарылды."
 
-msgid "You cannot deactivate your own account."
-msgstr " сіз өзіңіздің есептік жазбаңызды өшіре алмайсыз."
-
-msgid "Your DormDesk code"
-msgstr "сіздің dormdesk кодыңыз"
-
-msgid "Your DormDesk password was changed"
-msgstr "сіздің dormdesk құпия сөзіңіз өзгертілді"
-
-msgid "Your one-time code is %(code)s"
-msgstr "сіздің бір реттік кодыңыз: %(code)s"
-
-msgid "active"
-msgstr "белсенді"
-
-msgid "course"
-msgstr"курс"
+msgid "The cache is unavailable."
+msgstr "Кэш қолжетімсіз."
 
 msgid "email"
 msgstr "электрондық пошта"
 
-msgid "faculty"
-msgstr"факультеті"
-
-msgid "first_name"
-msgstr"аты"
-
-msgid "group"
-msgstr"топ"
+msgid "first name"
+msgstr "аты"
 
 msgid "last name"
 msgstr "тегі"
 
 msgid "phone"
-msgstr"телефон"
+msgstr "телефон"
+
+msgid "password"
+msgstr "құпиясөз"
+
+msgid "password confirmation"
+msgstr "құпиясөзді растау"
+
+msgid "student number"
+msgstr "студенттік билет нөмірі"
+
+msgid "faculty"
+msgstr "факультет"
+
+msgid "group"
+msgstr "топ"
+
+msgid "course"
+msgstr "курс"
+
+msgid "The password is stored as a hash. Change it with a separate form."
+msgstr "Құпиясөз хэш түрінде сақталады. Оны бөлек формамен өзгертуге болады."
+
+msgid "A user with this email already exists"
+msgstr "Мұндай email-мен пайдаланушы бұрыннан бар"
+
+msgid "This student number is already registered."
+msgstr "Бұл студенттік билет нөмірі тіркелген."
+
+msgid "The passwords do not match."
+msgstr "Құпиясөздер сәйкес келмейді."
+
+msgid "role"
+msgstr "рөл"
 
 msgid "preferred language"
 msgstr "таңдаулы тіл"
 
-msgid "role"
-msgstr"рөлі"
+msgid "active"
+msgstr "белсенді"
 
-msgid "staff access"
-msgstr"қызметкерлерге қол жетімділік"
-
-msgid "student number"
-msgstr "студенттік нөмір"
-
-msgid "student profile"
-msgstr "студенттік профиль"
-
-msgid "student profiles"
-msgstr"студенттік профильдер"
+msgid "staff status"
+msgstr "қызметкер мәртебесі"
 
 msgid "user"
-msgstr"пайдаланушы"
+msgstr "пайдаланушы"
 
-msgid "Users"
-msgstr"пайдаланушылар"
+msgid "users"
+msgstr "пайдаланушылар"
+
+msgid "student profile"
+msgstr "студент профилі"
+
+msgid "student profiles"
+msgstr "студент профильдері"
+
+msgid "student"
+msgstr "студент"
+
+msgid "commandant"
+msgstr "комендант"
+
+msgid "security"
+msgstr "күзет"
+
+msgid "English"
+msgstr "Ағылшын тілі"
+
+msgid "Russian"
+msgstr "Орыс тілі"
+
+msgid "Kazakh"
+msgstr "Қазақ тілі"
+
+msgid "An email is required"
+msgstr "Email міндетті"
+
+msgid "Superuser must have is_staff=True."
+msgstr "Суперпайдаланушыда is_staff=True болуы керек."
+
+msgid "Superuser must have is_superuser=True."
+msgstr "Суперпайдаланушыда is_superuser=True болуы керек."
+
+msgid "The user must have the role of 'student' to create a student profile."
+msgstr "Студент профилі үшін пайдаланушының рөлі «студент» болуы керек."
+
+msgid "Course must be from %(min)s to %(max)s."
+msgstr "Курс %(min)s мен %(max)s аралығында болуы керек."
+
+msgid "This student has an active residency"
+msgstr "Бұл студенттің белсенді тұруы бар"
+
+msgid "Remove the student profile before changing the role"
+msgstr "Рөлді өзгертпес бұрын студент профилін жойыңыз"
+
+msgid "Only a commandant can deactivate a user"
+msgstr "Пайдаланушыны тек комендант өшіре алады"
+
+msgid "You cannot deactivate your own account"
+msgstr "Өз аккаунтыңызды өшіре алмайсыз"
+
+msgid "This user is already inactive"
+msgstr "Бұл пайдаланушы бұрыннан белсенді емес"
+
+msgid "The token is invalid or expired"
+msgstr "Токен жарамсыз немесе мерзімі өткен."
+
+msgid "Your dormdesk code"
+msgstr "DormDesk кодыңыз"
+
+msgid "your dormdesk password was changed"
+msgstr "DormDesk құпиясөзіңіз өзгертілді"
+
+msgid "Your one-time code is %(code)s"
+msgstr "Бір реттік кодыңыз: %(code)s"
+
+msgid "the password for %(email)s was changed"
+msgstr "%(email)s үшін құпиясөз өзгертілді"
+
+msgid "Students without a profile"
+msgstr "Профилі жоқ студенттер"
+
+msgid ""
+"These students have no profile: \n"
+"%(students)s"
+msgstr ""
+"Бұл студенттердің профилі жоқ: \n"
+"%(students)s"
+
+msgid "Registration was successful."
+msgstr "Тіркелу сәтті өтті."
+
+msgid ""
+"A student profile has not been created yet. A commandant adds it in the "
+"admin."
+msgstr ""
+"Студент профилі әлі жасалмаған. Оны комендант әкімшілік панельде қосады."
+
+msgid "Profile updated."
+msgstr "Профиль жаңартылды."
+
+msgid "Password changed."
+msgstr "Құпиясөз өзгертілді."
+
+msgid "%(count)d user was deactivated."
+msgid_plural "%(count)d users were deactivated."
+msgstr[0] "%(count)d пайдаланушы өшірілді."
+msgstr[1] "%(count)d пайдаланушы өшірілді."
+
+msgid "The cache is unavailable"
+msgstr "Кэш қолжетімсіз."
+
+msgid "A user with this email already exists."
+msgstr "Мұндай email-мен пайдаланушы бұрыннан бар"

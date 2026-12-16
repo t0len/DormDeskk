@@ -1,0 +1,27 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: dormdesk\n"
+"Language: kk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+msgid "Shared base"
+msgstr "Ортақ база"
+
+msgid "created at"
+msgstr "құрылған уақыты"
+
+msgid "updated at"
+msgstr "жаңартылған уақыты"
+
+msgid "Too many requests"
+msgstr "Сұраулар тым көп"
+
+msgid "Authentication is required for this limit."
+msgstr "Бұл шектеу үшін аутентификация қажет."
+
+msgid "The cache is unavailable."
+msgstr "Кэш қолжетімсіз."

@@ -1,16 +1,20 @@
 from http import HTTPStatus
-from typing import Any, cast
+from typing import Any
 
-from rest_framework.authentication import SessionAuthentication
-from rest_framework.exceptions import NotFound
-from rest_framework.permissions import AllowAny
+from django_filters.rest_framework import FilterSet
+from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer
 from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import Token
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from django.contrib.auth import authenticate, update_session_auth_hash
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import QuerySet
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 
@@ -19,9 +23,13 @@ from apps.abstracts.constants import (
     RATE_LIMIT_SCOPE_USER_OR_IP,
 )
 from apps.abstracts.rate_limit import CacheUnavailable, rate_limit
-from apps.users.authentication import RedisTokenAuthentication
-from apps.users.constants import LOGIN_RATE_LIMIT, OTP_REQUEST_RATE_LIMIT
+from apps.users.constants import (
+    LOGIN_RATE_LIMIT,
+    OTP_REQUEST_RATE_LIMIT,
+    USER_RESPONSE_KEY,
+)
 from apps.users.exceptions import CacheUnavailableError
+from apps.users.filters import StudentProfileFilter, UserFilter
 from apps.users.models import StudentProfile, User
 from apps.users.pagination import UserPagination
 from apps.users.permissions import (
@@ -33,38 +41,56 @@ from apps.users.profile_rules import (
     change_user_role,
     deactivate_user,
     delete_student_profile,
+    users_with_residency_flag,
 )
 from apps.users.redis_access import (
-    issue_token,
     remember_preferred_language,
-    revoke_token,
     store_otp,
     verify_otp,
 )
 from apps.users.serializers import (
     LanguageSerializer,
     LoginSerializer,
+    LogoutSerializer,
     OTPRequestSerializer,
     OTPVerifySerializer,
     RegisterSerializer,
+    RevocableTokenRefreshSerializer,
     StudentProfileSerializer,
     StudentProfileWriteSerializer,
     StudentSelfProfileSerializer,
     UserCreateSerializer,
+    UserListSerializer,
     UserManageUpdateSerializer,
     UserSelfUpdateSerializer,
     UserSerializer,
 )
 from apps.users.services import is_commandant
 from apps.users.tasks import queue_password_changed_email, send_otp_email
+from apps.users.tokens import issue_token_pair, revoke_token
 
 TOKEN_RESPONSE_KEY = "token"
 
 
 class UsersAPIView(APIView):
-    """Base view. Accepts a Redis bearer token or a session."""
+    """Base view. Authenctication comes from REST_FRAMEWORK settings."""
 
-    authentication_classes = [RedisTokenAuthentication, SessionAuthentication]
+    pagination_class = UserPagination
+
+    def filtered_page(
+        self,
+        request: Request,
+        queryset: QuerySet[Any],
+        filterset_class: type[FilterSet],
+        serializer_class: type[BaseSerializer[Any]],
+    ) -> Response:
+        """Filter by query params, paginate and serialize one page"""
+        filterset = filterset_class(request.query_params, queryset=queryset)
+        if not filterset.is_valid():
+            raise ValidationError(filterset.errors)
+        paginator = self.pagination_class()
+        page = paginator.paginate_queryset(filterset.qs, request, view=self)
+        return paginator.get_paginated_response(serializer_class(page, many=True).data)
 
 
 class RegisterAPIView(UsersAPIView):
@@ -79,12 +105,8 @@ class RegisterAPIView(UsersAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         remember_preferred_language(user)
-        try:
-            token = issue_token(user)
-        except CacheUnavailable as exc:
-            raise CacheUnavailableError from exc
         return Response(
-            {"user": UserSerializer(user).data, TOKEN_RESPONSE_KEY: token},
+            {USER_RESPONSE_KEY: UserSerializer(user).data, **issue_token_pair(user)},
             status=HTTPStatus.CREATED,
         )
 
@@ -116,26 +138,31 @@ class LoginAPIView(UsersAPIView):
                 status=HTTPStatus.BAD_REQUEST,
             )
         remember_preferred_language(user)
-        try:
-            token = issue_token(user)
-        except CacheUnavailable as exc:
-            raise CacheUnavailableError from exc
-        return Response({TOKEN_RESPONSE_KEY: token, "user": UserSerializer(user).data})
+        return Response(
+            {USER_RESPONSE_KEY: UserSerializer(user).data, **issue_token_pair(user)}
+        )
+
+
+class TokenRefreshAPIView(TokenRefreshView):
+    """Exchanges a refresh token that was not revoked for a new access token"""
+
+    serializer_class = RevocableTokenRefreshSerializer
 
 
 class LogoutAPIView(UsersAPIView):
     """Revokes the bearer token used for this request."""
 
+    permission_classes = [IsAuthenticated]
+
     def post(self, request: Request) -> Response:
-        """Delete the current bearer token."""
-        token = cast(
-            str | None, request.auth if isinstance(request.auth, str) else None
-        )
-        if token:
-            try:
-                revoke_token(token)
-            except CacheUnavailable as exc:
-                raise CacheUnavailableError from exc
+        """Put both token ids into the redis revoke list"""
+        serializer = LogoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if isinstance(request.auth, Token):
+            revoke_token(request.auth)
+        refresh = serializer.validated_data.get("refresh")
+        if refresh is not None:
+            revoke_token(refresh)
         return Response(status=HTTPStatus.NO_CONTENT)
 
 
@@ -191,11 +218,7 @@ class OTPVerifyAPIView(UsersAPIView):
                 status=HTTPStatus.BAD_REQUEST,
             )
         remember_preferred_language(user)
-        try:
-            token = issue_token(user)
-        except CacheUnavailable as exc:
-            raise CacheUnavailableError from exc
-        return Response({TOKEN_RESPONSE_KEY: token})
+        return Response(issue_token_pair(user))
 
 
 class PasswordChangeAPIView(UsersAPIView):
@@ -278,15 +301,12 @@ class UserListCreateAPIView(UsersAPIView):
     """Lists accounts and lets a commandant create one."""
 
     permission_classes = [IsCommandant]
-    pagination_class = UserPagination
 
     def get(self, request: Request) -> Response:
         """Return a page of accounts."""
-        queryset = User.objects.select_related("student_profile").order_by("email")
-        paginator = self.pagination_class()
-        page = paginator.paginate_queryset(queryset, request, view=self)
-        serializer = UserSerializer(page, many=True)
-        return paginator.get_paginated_response(serializer.data)
+        return self.filtered_page(
+            request, users_with_residency_flag(), UserFilter, UserListSerializer
+        )
 
     def post(self, request: Request) -> Response:
         """Create an account."""
@@ -351,17 +371,14 @@ class StudentProfileListCreateAPIView(UsersAPIView):
     """Lists student profiles and lets a commandant create one."""
 
     permission_classes = [IsCommandant]
-    pagination_class = UserPagination
 
     def get(self, request: Request) -> Response:
-        """Return a page of student profiles."""
+        """Return a filtered page of student profiles."""
         queryset = StudentProfile.objects.select_related("user").order_by(
             "student_number"
         )
-        paginator = self.pagination_class()
-        page = paginator.paginate_queryset(queryset, request, view=self)
-        return paginator.get_paginated_response(
-            StudentProfileSerializer(page, many=True).data
+        return self.filtered_page(
+            request, queryset, StudentProfileFilter, StudentProfileSerializer
         )
 
     def post(self, request: Request) -> Response:

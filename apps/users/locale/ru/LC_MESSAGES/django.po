@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: dormdesk\n"
@@ -5,189 +6,49 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14) ? 2 : 3);\n"
-
-msgid "A student profile belongs only to a user with the student role"
-msgstr "Профиль студента принадлежит только пользователю с ролью студента"
-
-msgid "A student profile has not been created yet"
-msgstr "Профиль студента еще не создан"
-
-msgid "A student profile has not been created yet. A commandant adds it in the admin"
-msgstr". Профиль студента еще не создан. Администратор добавляет его в "admin".
-
-msgid "A superuser must have is_staff=True."
-сообщение: "У суперпользователя должно быть значение is_staff=True".
-
-msgid "A superuser must have is_superuser=True."
-msgstr "У суперпользователя должно быть is_superuser=True."
-
-msgid "a user with this email already exists."
-msgstr "Пользователь с таким адресом электронной почты уже существует."
-
-msgid "An email is required."
-msgstr "Требуется указать адрес электронной почты."
-
-msgid "Authentication is required for this limit"
-msgstr "Для этого ограничения требуется аутентификация"
-
-msgid "Commandant"
-msgstr "Комендант"
-
-msgid "Course"
-msgstr "Курс"
-
-msgid "Course must be from %(min_course)s to %(max_course)s."
-msgstr "Курс должен быть от %(min_course)s до %(max_course)s."
-
-msgid "Dates"
-msgstr "Даты"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
 msgid "Deactivate selected users"
 msgstr "Деактивировать выбранных пользователей"
 
-msgid "Email"
-msgstr "Email"
-
-msgid "English"
-msgstr "Английский"
-
-msgid "Faculty"
-msgstr "Факультет"
-
-msgid "First_name"
-msgstr "Имя"
-
-msgid "Group"
-msgstr "Группа"
-
-msgid "If the account exists, a code was sent."
-msgstr "Если учетная запись существует, вам был отправлен код."
-
-msgid "Invalid email or password"
-msgstr "Неверный адрес электронной почты или пароль"
-
-msgid "Kazakh"
-msgstr "Казахский"
-
-msgid "Last name"
-msgstr "Фамилия"
-
-msgid "Only a commandant can deactivate a user"
-msgstr "Только комендант может деактивировать пользователя"
-
-msgid "Password"
-msgstr "Пароль"
-
-msgid "Password changed"
-msgstr "Пароль изменен"
+msgid "Personal info"
+msgstr "Личные данные"
 
 msgid "Permissions"
 msgstr "Права доступа"
 
-msgid "Personal data"
-msgstr "Личные данные"
+msgid "Dates"
+msgstr "Даты"
 
-msgid "Phone"
-msgstr "Телефон"
+msgid "Study"
+msgstr "Учёба"
 
-msgid "Profile updated"
-msgstr "Профиль обновлен"
+msgid "A student profile has not been created yet."
+msgstr "Профиль студента ещё не создан."
 
-msgid "Registration was successful"
-msgstr "Регистрация прошла успешно"
+msgid "If the account exists, a code was sent."
+msgstr "Если аккаунт существует, код отправлен."
 
-msgid "Remove the student profile before changing the role"
-msgstr "Удалите профиль учащегося, прежде чем менять его роль"
+msgid "Invalid email or password."
+msgstr "Неверный email или пароль."
 
-msgid "Repeat password"
-msgstr "Повторите пароль"
-
-msgid "Russian"
-msgstr "Русский"
-
-msgid "Security"
-msgstr "Безопасность"
-
-msgid "Student"
-msgstr "Студент"
-
-msgid "Student number"
-msgstr "Студенческий номер"
-
-msgid "Student without a profile"
-msgstr "Студент без профиля"
-
-msgid "The Authorization header must be Bearer <token>."
-msgstr "Заголовок Authorization должен иметь вид Bearer <token>."
-
-
-msgid "The cache is unavailable"
-msgstr "Кэш недоступен"
-
-msgid "The code is invalid or expired"
-msgstr "Код недействителен или срок его действия истек"
-
-msgid "The password for %(email)s was changed"
-msgstr "Пароль для %(электронной почты)s был изменен"
-
-msgid "The password is stored as a hash. Change it with a separate form."
-msgstr "Пароль хранится в виде хэша. Измените его с помощью отдельной формы."
-
-
-msgid "The passwords do not match"
-msgstr "Пароли не совпадают"
-
-msgid "The token is invalid or expired"
-msgstr "Токен недействителен или срок его действия истек"
-
-msgid "These students have no profile:\n%(students)s"
-msgstr "У этих студентов нет профиля:\n%(студенты)s"
-
-msgid "This student has an active residency"
-msgstr "У этого студента есть действующий вид на жительство"
-
-msgid "This student number is already registered."
-msgstr "Этот номер студента уже зарегистрирован."
-
-msgid "This user is already inactive"
-msgstr "Этот пользователь уже неактивен"
-
-msgid "Too many requests"
-msgstr "Слишком много запросов"
+msgid "The code is invalid or expired."
+msgstr "Код неверный или устарел."
 
 msgid "Users"
 msgstr "Пользователи"
 
-msgid "You cannot deactivate your own account."
-msgstr "Вы не можете деактивировать свою учетную запись."
+msgid "The token has been revoked"
+msgstr "Токен отозван."
 
-msgid "Your DormDesk code"
-msgstr "Ваш код DormDesk"
-
-msgid "Your DormDesk password was changed"
-msgstr "Ваш пароль DormDesk был изменен"
-
-msgid "Your one-time code is %(code)s"
-msgstr "Ваш одноразовый код: %(code)s"
-
-msgid "active"
-msgstr "активный"
-
-msgid "course"
-msgstr "курс"
+msgid "The cache is unavailable."
+msgstr "Кэш недоступен."
 
 msgid "email"
 msgstr "электронная почта"
 
-msgid "faculty"
-msgstr "факультет"
-
-msgid "first_name"
+msgid "first name"
 msgstr "имя"
-
-msgid "group"
-msgstr "группа"
 
 msgid "last name"
 msgstr "фамилия"
@@ -195,17 +56,53 @@ msgstr "фамилия"
 msgid "phone"
 msgstr "телефон"
 
-msgid "preferred language"
-msgstr "предпочитаемый язык"
+msgid "password"
+msgstr "пароль"
+
+msgid "password confirmation"
+msgstr "подтверждение пароля"
+
+msgid "student number"
+msgstr "номер студенческого"
+
+msgid "faculty"
+msgstr "факультет"
+
+msgid "group"
+msgstr "группа"
+
+msgid "course"
+msgstr "курс"
+
+msgid "The password is stored as a hash. Change it with a separate form."
+msgstr "Пароль хранится в виде хеша. Изменить его можно отдельной формой."
+
+msgid "A user with this email already exists"
+msgstr "Пользователь с таким email уже существует"
+
+msgid "This student number is already registered."
+msgstr "Такой номер студенческого уже зарегистрирован."
+
+msgid "The passwords do not match."
+msgstr "Пароли не совпадают."
 
 msgid "role"
 msgstr "роль"
 
-msgid "staff access"
-msgstr "доступ для сотрудников"
+msgid "preferred language"
+msgstr "предпочитаемый язык"
 
-msgid "student number"
-msgstr "студенческий номер"
+msgid "active"
+msgstr "активен"
+
+msgid "staff status"
+msgstr "статус персонала"
+
+msgid "user"
+msgstr "пользователь"
+
+msgid "users"
+msgstr "пользователи"
 
 msgid "student profile"
 msgstr "профиль студента"
@@ -213,8 +110,102 @@ msgstr "профиль студента"
 msgid "student profiles"
 msgstr "профили студентов"
 
-msgid "user"
-msgstr "пользователь"
+msgid "student"
+msgstr "студент"
 
-msgid "Users"
-msgstr "пользователи"
+msgid "commandant"
+msgstr "комендант"
+
+msgid "security"
+msgstr "охрана"
+
+msgid "English"
+msgstr "Английский"
+
+msgid "Russian"
+msgstr "Русский"
+
+msgid "Kazakh"
+msgstr "Казахский"
+
+msgid "An email is required"
+msgstr "Требуется email"
+
+msgid "Superuser must have is_staff=True."
+msgstr "У суперпользователя должно быть is_staff=True."
+
+msgid "Superuser must have is_superuser=True."
+msgstr "У суперпользователя должно быть is_superuser=True."
+
+msgid "The user must have the role of 'student' to create a student profile."
+msgstr "Для профиля студента у пользователя должна быть роль «студент»."
+
+msgid "Course must be from %(min)s to %(max)s."
+msgstr "Курс должен быть от %(min)s до %(max)s."
+
+msgid "This student has an active residency"
+msgstr "У этого студента есть активное заселение"
+
+msgid "Remove the student profile before changing the role"
+msgstr "Удалите профиль студента перед сменой роли"
+
+msgid "Only a commandant can deactivate a user"
+msgstr "Только комендант может деактивировать пользователя"
+
+msgid "You cannot deactivate your own account"
+msgstr "Нельзя деактивировать собственный аккаунт"
+
+msgid "This user is already inactive"
+msgstr "Этот пользователь уже неактивен"
+
+msgid "The token is invalid or expired"
+msgstr "Токен недействителен или истёк."
+
+msgid "Your dormdesk code"
+msgstr "Ваш код DormDesk"
+
+msgid "your dormdesk password was changed"
+msgstr "Ваш пароль DormDesk изменён"
+
+msgid "Your one-time code is %(code)s"
+msgstr "Ваш одноразовый код: %(code)s"
+
+msgid "the password for %(email)s was changed"
+msgstr "Пароль для %(email)s изменён"
+
+msgid "Students without a profile"
+msgstr "Студенты без профиля"
+
+msgid ""
+"These students have no profile: \n"
+"%(students)s"
+msgstr ""
+"У этих студентов нет профиля: \n"
+"%(students)s"
+
+msgid "Registration was successful."
+msgstr "Регистрация прошла успешно."
+
+msgid ""
+"A student profile has not been created yet. A commandant adds it in the "
+"admin."
+msgstr "Профиль студента ещё не создан. Его добавляет комендант в админке."
+
+msgid "Profile updated."
+msgstr "Профиль обновлён."
+
+msgid "Password changed."
+msgstr "Пароль изменён."
+
+msgid "%(count)d user was deactivated."
+msgid_plural "%(count)d users were deactivated."
+msgstr[0] "%(count)d пользователь деактивирован."
+msgstr[1] "%(count)d пользователя деактивированы."
+msgstr[2] "%(count)d пользователей деактивированы."
+msgstr[3] "%(count)d пользователей деактивированы."
+
+msgid "The cache is unavailable"
+msgstr "Кэш недоступен."
+
+msgid "A user with this email already exists."
+msgstr "Пользователь с таким email уже существует"

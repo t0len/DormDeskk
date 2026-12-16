@@ -10,7 +10,7 @@ from django.core.mail import send_mail
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 
-from apps.users.constants import(
+from apps.users.constants import (
     PROFILE_REMINDER_AFTER_DAYS,
     REMIND_STUDENTS_TASK,
     SEND_OTP_EMAIL_TASK,
@@ -26,7 +26,7 @@ def queue_password_changed_email(user_id: int) -> None:
 
     try:
         send_password_changed_email.delay(user_id)
-    except(OSError, OperationalError):
+    except (OSError, OperationalError):
         logger.exception("Could not queue the password")
 
 
@@ -45,6 +45,7 @@ def send_otp_email(user_id: int, code: str) -> bool:
         )
     return True
 
+
 @shared_task(name=SEND_PASSWORD_CHANGED_EMAIL_TASK)
 def send_password_changed_email(user_id: int) -> bool:
 
@@ -54,12 +55,12 @@ def send_password_changed_email(user_id: int) -> bool:
     with translation.override(user.preferred_language):
         send_mail(
             subject=_("your dormdesk password was changed"),
-            message=_("the password for %(email)s was changed")
-            % {"email": user.email},
+            message=_("the password for %(email)s was changed") % {"email": user.email},
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[user.email],
         )
     return True
+
 
 @shared_task(name=REMIND_STUDENTS_TASK)
 def remind_students_without_profile() -> int:
@@ -68,7 +69,7 @@ def remind_students_without_profile() -> int:
     students = list(
         User.objects.filter(
             role=User.Role.STUDENT,
-            is_active = True,
+            is_active=True,
             created_at__lte=threshold,
             student_profile__isnull=True,
         ).order_by("email")
@@ -90,7 +91,7 @@ def remind_students_without_profile() -> int:
             send_mail(
                 subject=_("Students without a profile"),
                 message=_("These students have no profile: \n%(students)s")
-                %{"students": student_lines},
+                % {"students": student_lines},
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=recipients,
             )

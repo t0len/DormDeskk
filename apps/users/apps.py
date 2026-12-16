@@ -2,7 +2,6 @@ from django.apps import AppConfig
 from django.utils.translation import gettext_lazy as _
 
 
-
 class UserConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.users"
@@ -11,10 +10,10 @@ class UserConfig(AppConfig):
     def ready(self) -> None:
         from django.conf import settings
 
-        from apps.users.constants import(
+        from apps.users.constants import (
             PROFILE_REMINDER_INTERVAL_SECONDS,
             REMIND_STUDENTS_SCHEDULE_NAME,
-            REMIND_STUDENTS_TASK
+            REMIND_STUDENTS_TASK,
         )
 
         schedule = dict(settings.CELERY_BEAT_SCHEDULE)
