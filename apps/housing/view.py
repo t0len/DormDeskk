@@ -8,7 +8,6 @@ from django.db.models import Exists, OuterRef, Q, Prefetch
 from apps.residency.constants import ResidencyStatus
 from apps.residency.models import Residency
 from apps.housing.models import Building, Room, Floor
-from apps.residency.services import bed_is_occupied
 
 
 class BuildingListView(ListView):

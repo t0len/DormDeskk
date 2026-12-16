@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.housing.models import Bed, Building, Floor, Room
 from apps.users.models import User
+from apps.housing.constants import RoomGender, RoomType
 
 
 class FloorWriteSerializer(serializers.ModelSerializer):
@@ -40,6 +41,11 @@ class FloorReadSerializer(serializers.ModelSerializer):
 
 class BuildingReadSerializer(serializers.ModelSerializer):
     floors = FloorReadSerializer(many=True, read_only=True)
+    commandant = serializers.PrimaryKeyRelatedField(read_only=True)
+    security = serializers.PrimaryKeyRelatedField(
+        many=True,
+        read_only=True,
+    )
 
     class Meta:
         model = Building
@@ -49,15 +55,17 @@ class BuildingReadSerializer(serializers.ModelSerializer):
             "address",
             "description",
             "is_active",
+            "commandant",
+            "security",
             "floors",
         )
+
 
 
 class BuildingWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Building
         fields = "__all__"
-        read_only_fields = ("commandant",)
 
     def validate(self, attrs):
         user = self.context["request"].user
@@ -67,13 +75,29 @@ class BuildingWriteSerializer(serializers.ModelSerializer):
                 _("You must be a commandant to create or update a building.")
             )
 
-        commandant = attrs.get("commandant", user)
+        commandant = attrs.get(
+            "commandant",
+            self.instance.commandant if self.instance else user,
+        )
+
         if commandant and commandant.role != User.Role.COMMANDANT:
             raise serializers.ValidationError(
-                {"commandant": _("The commandant must have the role of COMMANDANT.")}
+                {
+                    "commandant": _(
+                        "The commandant must have the role of COMMANDANT."
+                    )
+                }
             )
 
-        security_users = attrs.get("security", [])
+        security_users = attrs.get("security")
+
+        if security_users is None:
+            security_users = (
+                self.instance.security.all()
+                if self.instance
+                else []
+            )
+
         for security_user in security_users:
             if security_user.role != User.Role.SECURITY:
                 raise serializers.ValidationError(
@@ -144,13 +168,30 @@ class BedWriteSerializer(serializers.ModelSerializer):
         return room
 
 
+
 class AvailableBedsSerializer(serializers.Serializer):
-    building = serializers.IntegerField(required=False)
+    building = serializers.IntegerField(
+        required=False,
+        min_value=1,
+    )
     date = serializers.DateField(required=True)
     room_type = serializers.ChoiceField(
-        choices=["double", "triple", "quad"], required=False
+        choices=RoomType.choices,
+        required=False,
     )
-    gender = serializers.ChoiceField(choices=["male", "female"], required=False)
+    gender = serializers.ChoiceField(
+        choices=RoomGender.choices,
+        required=False,
+    )
+
+    def validate_building(self, building_id):
+        if not Building.objects.filter(pk=building_id).exists():
+            raise serializers.ValidationError(
+                _("The selected building does not exist.")
+            )
+
+        return building_id
+
 
 
 class BuildingOccupancySerializer(serializers.Serializer):

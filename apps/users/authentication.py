@@ -26,7 +26,7 @@ class RedisTokenAuthentication(BaseAuthentication):
         header = request.headers.get(AUTH_HEADER_NAME, "")
         if not header:
             return None
-        scheme, separator, token = header.partiotion(AUTH_SEPARATOR)
+        scheme, separator, token = header.partition(AUTH_SEPARATOR)
         if separator != AUTH_SEPARATOR:
             token = ""
         if(

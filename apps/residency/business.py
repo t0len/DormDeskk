@@ -210,7 +210,7 @@ def assign_bed(
         partial(
             rebuild_building_occupancy.delay,
             building.pk,
-            ),
+        ),
         robust=True,
     )
 

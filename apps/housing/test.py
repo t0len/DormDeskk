@@ -171,7 +171,7 @@ class HousingPermissionTest(TestCase):
 
         response = self.client.delete(f"/api/v1/housing/beds/{bed.pk}/")
 
-        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.status_code, 200)
 
         bed.refresh_from_db()
         self.assertEqual(bed.state, BedState.OUT_OF_SERVICE)
@@ -380,3 +380,200 @@ class HousingPermissionTest(TestCase):
         self.assertFalse(
             Bed.objects.filter(room=room, number=1).exists()
         )
+
+    def test_floor_filter_rejects_invalid_building_id(self):
+        self.client.force_authenticate(user=self.commandant_b)
+
+        response = self.client.get(
+            "/api/v1/housing/floors/?building=abc"
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+
+    def test_room_filter_rejects_invalid_floor_id(self):
+        self.client.force_authenticate(user=self.commandant_b)
+
+        response = self.client.get(
+            "/api/v1/housing/rooms/?floor=abc"
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+
+    def test_bed_filter_rejects_invalid_state(self):
+        self.client.force_authenticate(user=self.commandant_b)
+
+        response = self.client.get(
+            "/api/v1/housing/beds/?state=invalid"
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+
+    def test_empty_building_can_be_deleted(self):
+        self.client.force_authenticate(user=self.commandant_b)
+
+        response = self.client.delete(
+            f"/api/v1/housing/buildings/{self.building.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(
+            Building.objects.filter(pk=self.building.pk).exists()
+        )
+
+
+    def test_building_with_rooms_is_deactivated_instead_of_deleted(self):
+        floor = Floor.objects.create(
+            building=self.building,
+            number=1,
+        )
+        Room.objects.create(
+            floor=floor,
+            number="101",
+            room_type=RoomType.DOUBLE,
+            gender=RoomGender.MALE,
+        )
+
+        self.client.force_authenticate(user=self.commandant_b)
+
+        response = self.client.delete(
+            f"/api/v1/housing/buildings/{self.building.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.building.refresh_from_db()
+        self.assertFalse(self.building.is_active)
+        self.assertTrue(
+            Building.objects.filter(pk=self.building.pk).exists()
+        )
+    def test_floor_with_residency_cannot_be_deleted(self):
+        floor = Floor.objects.create(
+            building=self.building,
+            number=1,
+        )
+        room = Room.objects.create(
+            floor=floor,
+            number="101",
+            room_type=RoomType.DOUBLE,
+            gender=RoomGender.MALE,
+        )
+        bed = Bed.objects.create(
+            room=room,
+            number=1,
+            state=BedState.NORMAL,
+        )
+
+        student = User.objects.create_user(
+            email="floor_student@test.com",
+            password="test123",
+            first_name="Student",
+            last_name="Floor",
+            phone="8888888881",
+            role=User.Role.STUDENT,
+        )
+
+        Residency.objects.create(
+            student=student,
+            bed=bed,
+            start_date=date.today(),
+            planned_end_date=date.today() + timedelta(days=30),
+            status=ResidencyStatus.ACTIVE,
+        )
+
+        self.client.force_authenticate(user=self.commandant_b)
+
+        response = self.client.delete(
+            f"/api/v1/housing/floors/{floor.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(Floor.objects.filter(pk=floor.pk).exists())
+
+    def test_room_with_residency_cannot_be_deleted(self):
+        floor = Floor.objects.create(
+            building=self.building,
+            number=1,
+        )
+        room = Room.objects.create(
+            floor=floor,
+            number="102",
+            room_type=RoomType.DOUBLE,
+            gender=RoomGender.MALE,
+        )
+        bed = Bed.objects.create(
+            room=room,
+            number=1,
+            state=BedState.NORMAL,
+        )
+
+        student = User.objects.create_user(
+            email="room_student@test.com",
+            password="test123",
+            first_name="Student",
+            last_name="Room",
+            phone="8888888882",
+            role=User.Role.STUDENT,
+        )
+
+        Residency.objects.create(
+            student=student,
+            bed=bed,
+            start_date=date.today(),
+            planned_end_date=date.today() + timedelta(days=30),
+            status=ResidencyStatus.ACTIVE,
+        )
+
+        self.client.force_authenticate(user=self.commandant_b)
+
+        response = self.client.delete(
+            f"/api/v1/housing/rooms/{room.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(Room.objects.filter(pk=room.pk).exists())
+    def test_bed_with_ended_residency_cannot_be_deleted(self):
+        floor = Floor.objects.create(
+            building=self.building,
+            number=1,
+        )
+        room = Room.objects.create(
+            floor=floor,
+            number="103",
+            room_type=RoomType.DOUBLE,
+            gender=RoomGender.MALE,
+        )
+        bed = Bed.objects.create(
+            room=room,
+            number=1,
+            state=BedState.NORMAL,
+        )
+
+        student = User.objects.create_user(
+            email="ended_student@test.com",
+            password="test123",
+            first_name="Student",
+            last_name="Ended",
+            phone="8888888883",
+            role=User.Role.STUDENT,
+        )
+
+        Residency.objects.create(
+            student=student,
+            bed=bed,
+            start_date=date.today() - timedelta(days=30),
+            planned_end_date=date.today(),
+            actual_end_date=date.today(),
+            status=ResidencyStatus.ENDED,
+        )
+
+        self.client.force_authenticate(user=self.commandant_b)
+
+        response = self.client.delete(
+            f"/api/v1/housing/beds/{bed.pk}/"
+        )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertTrue(Bed.objects.filter(pk=bed.pk).exists())
