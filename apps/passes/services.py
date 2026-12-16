@@ -34,7 +34,10 @@ from apps.users.services import is_commandant, is_security, is_student
 
 logger = logging.getLogger(__name__)
 
-BUILDING_ID_PATH = "residency__bed__room__floor__building_id"
+BUILDING_PATH = "residency__bed__room__floor__building"
+BUILDING_ID_PATH = f"{BUILDING_PATH}_id"
+BUILDING_SECURITY_PATH = f"{BUILDING_PATH}__security"
+
 
 def passes_visible_to(user: User) -> QuerySet[GuestPass]:
     passes = GuestPass.objects.select_related(
@@ -47,9 +50,7 @@ def passes_visible_to(user: User) -> QuerySet[GuestPass]:
         return passes.filter(residency__student=user)
 
     if is_commandant(user):
-        return passes.filter(
-            residency__bed__room__floor__building__commandant=user
-        )
+        return passes.filter(residency__bed__room__floor__building__commandant=user)
 
     if is_security(user):
         return passes.filter(
@@ -58,6 +59,19 @@ def passes_visible_to(user: User) -> QuerySet[GuestPass]:
         )
 
     return passes.none()
+
+
+def with_list_fields(passes: QuerySet[GuestPass]) -> QuerySet[GuestPass]:
+    return passes.select_related(None).annotate(
+        student_email=F("residency__student__email"),
+        building_name=F(f"{BUILDING_PATH}__name"),
+        room_number=F("residency__bed__room__number"),
+    )
+
+
+def with_detail_fields(passes: QuerySet[GuestPass]) -> QuerySet[GuestPass]:
+    return passes.prefetch_related(BUILDING_SECURITY_PATH)
+
 
 def create_pass(*, student: User, data: dict[str, Any]) -> GuestPass:
     residency = active_residency_for(student)
@@ -75,6 +89,7 @@ def create_pass(*, student: User, data: dict[str, Any]) -> GuestPass:
         guest_pass.save()
 
     return guest_pass
+
 
 def update_comment(*, guest_pass: GuestPass, comment: str) -> GuestPass:
     return _change_status(
@@ -98,6 +113,7 @@ def cancel_pass(*, student: User, guest_pass: GuestPass) -> GuestPass:
         error=_("Only a pending pass can be cancelled."),
     )
 
+
 def _change_status(
     guest_pass: GuestPass,
     *,
@@ -118,6 +134,7 @@ def _change_status(
 
     guest_pass.refresh_from_db(fields=[*changes, "updated_at"])
     return guest_pass
+
 
 def approve_pass(*, reviewer: User, guest_pass: GuestPass) -> GuestPass:
     _ensure_reviewer(reviewer, guest_pass)
@@ -146,9 +163,7 @@ def approve_pass(*, reviewer: User, guest_pass: GuestPass) -> GuestPass:
     _after_commit(lambda: invalidate_today_passes(building_id))
     _queue_after_commit(notify_student_pass_decision, guest_pass.pk)
 
-    if guest_pass.visit_date <= today + timedelta(
-        days=NOTIFY_SECURITY_DAYS_AHEAD
-    ):
+    if guest_pass.visit_date <= today + timedelta(days=NOTIFY_SECURITY_DAYS_AHEAD):
         _queue_after_commit(notify_security_approved_pass, guest_pass.pk)
 
     return guest_pass
@@ -201,9 +216,7 @@ def expire_overdue(
     if queryset is not None:
         passes = passes.filter(pk__in=queryset.values("pk"))
 
-    overdue = passes.filter(
-        status__in=ACTIVE_PASS_STATUSES
-    ).filter(
+    overdue = passes.filter(status__in=ACTIVE_PASS_STATUSES).filter(
         Q(visit_date__lt=today)
         | Q(
             visit_date=today,
@@ -212,9 +225,7 @@ def expire_overdue(
         )
     )
 
-    building_ids = set(
-        overdue.values_list(BUILDING_ID_PATH, flat=True)
-    )
+    building_ids = set(overdue.values_list(BUILDING_ID_PATH, flat=True))
 
     expired = overdue.update(
         status=PassStatus.EXPIRED,
@@ -225,6 +236,7 @@ def expire_overdue(
         invalidate_today_passes(building_id)
 
     return expired
+
 
 def secured_buildings(guard: User) -> QuerySet[Building]:
     return Building.objects.filter(
@@ -262,6 +274,7 @@ def today_pass_rows(building_id: int) -> list[dict[str, Any]]:
     )
 
     return list(rows)
+
 
 def _ensure_reviewer(reviewer: User, guest_pass: GuestPass) -> None:
     if reviewer.is_superuser:

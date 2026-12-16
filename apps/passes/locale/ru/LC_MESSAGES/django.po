@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: dormdesk\n"
@@ -87,8 +88,12 @@ msgid "The visit date must be within the dates of your residency."
 msgstr "Дата визита должна быть в пределах дат вашего заселения."
 
 #, python-format
-msgid "You cannot have more than %(limit)s pending or approved passes for future dates."
-msgstr "Нельзя иметь больше %(limit)s пропусков на будущие даты в статусах 'На рассмотрении' и 'Одобрен'."
+msgid ""
+"You cannot have more than %(limit)s pending or approved passes for future "
+"dates."
+msgstr ""
+"Нельзя иметь больше %(limit)s пропусков на будущие даты в статусах 'На "
+"рассмотрении' и 'Одобрен'."
 
 msgid "A day pass needs both the start and the end time."
 msgstr "Для дневного пропуска укажите время начала и окончания."
@@ -180,3 +185,36 @@ msgstr "Истёкших пропусков: %(count)s"
 #, python-format
 msgid "Done: %(count)s"
 msgstr "Выполнено: %(count)s"
+
+msgid "As written in the guest's document."
+msgstr "Как указано в документе гостя."
+
+msgid "ID card or passport number of the guest."
+msgstr "Номер удостоверения личности или паспорта гостя."
+
+msgid "The day of the visit; it must be inside the residency."
+msgstr "День визита; он должен быть в пределах проживания."
+
+msgid "Only for a day pass: from 08:00."
+msgstr "Только для дневного пропуска: с 08:00."
+
+msgid "Only for a day pass: until 22:00."
+msgstr "Только для дневного пропуска: до 22:00."
+
+msgid "Guest"
+msgstr "Гость"
+
+msgid "Visit"
+msgstr "Визит"
+
+msgid "Review"
+msgstr "Рассмотрение"
+
+msgid "Dates"
+msgstr "Даты"
+
+msgid "student"
+msgstr "студент"
+
+msgid "building"
+msgstr "корпус"

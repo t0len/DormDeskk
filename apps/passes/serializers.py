@@ -6,8 +6,45 @@ from apps.passes.constants import (
     COMMENT_MAX_LENGTH,
     REJECTION_REASON_MAX_LENGTH,
     PassType,
-    )
+)
 from apps.passes.models import GuestPass
+from apps.users.models import User
+
+
+class UserShortSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "email", "first_name", "last_name")
+        read_only_fields = fields
+
+
+class GuestPassListSerializer(serializers.ModelSerializer):
+    student_email = serializers.EmailField(read_only=True)
+    building_name = serializers.CharField(read_only=True)
+    room_number = serializers.CharField(read_only=True)
+    pass_type_display = serializers.CharField(
+        source="get_pass_type_display", read_only=True
+    )
+    status_display = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = GuestPass
+        fields = (
+            "id",
+            "guest_name",
+            "pass_type",
+            "pass_type_display",
+            "visit_date",
+            "time_from",
+            "time_to",
+            "status",
+            "status_display",
+            "student_email",
+            "building_name",
+            "room_number",
+        )
+        read_only_fields = fields
+
 
 class GuestPassSerializer(serializers.ModelSerializer):
     student = serializers.EmailField(source="residency.student.email", read_only=True)
@@ -19,7 +56,12 @@ class GuestPassSerializer(serializers.ModelSerializer):
         source="get_pass_type_display", read_only=True
     )
     status_display = serializers.CharField(source="get_status_display", read_only=True)
-    reviewed_by = serializers.SerializerMethodField()
+    reviewed_by = UserShortSerializer(read_only=True)
+    building_security = UserShortSerializer(
+        source="residency.bed.room.floor.building.security",
+        many=True,
+        read_only=True,
+    )
 
     class Meta:
         model = GuestPass
@@ -40,19 +82,18 @@ class GuestPassSerializer(serializers.ModelSerializer):
             "student_comment",
             "rejection_reason",
             "reviewed_by",
+            "building_security",
             "created_at",
             "updated_at",
         )
         read_only_fields = fields
 
-    def get_reviewed_by(self, obj: GuestPass) -> str | None:
-        return obj.reviewed_by.email if obj.reviewed_by_id else None
 
 class GuestPassCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = GuestPass
         fields = (
-            "guest_name", 
+            "guest_name",
             "document_number",
             "pass_type",
             "visit_date",
@@ -61,13 +102,16 @@ class GuestPassCreateSerializer(serializers.ModelSerializer):
             "student_comment",
         )
 
+
 class GuestPassCommentSerializer(serializers.Serializer):
     student_comment = serializers.CharField(
-        allow_blank = True, max_length = COMMENT_MAX_LENGTH
+        allow_blank=True, max_length=COMMENT_MAX_LENGTH
     )
+
 
 class PassRejectSerializer(serializers.Serializer):
     rejection_reason = serializers.CharField(max_length=REJECTION_REASON_MAX_LENGTH)
+
 
 class TodayPassSerializer(serializers.Serializer):
     id = serializers.IntegerField()

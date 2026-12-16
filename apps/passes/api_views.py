@@ -21,9 +21,10 @@ from apps.passes.cache import get_today_passes
 from apps.passes.constants import (
     PASS_CREATE_RATE_LIMIT,
     PASS_UPDATE_RATE_LIMIT,
-    PassStatus,
 )
+from apps.passes.filters import GuestPassFilter
 from apps.passes.models import GuestPass
+from apps.passes.pagination import GuestPassPagination
 from apps.passes.permissions import (
     CanReviewPass,
     IsPassOwner,
@@ -32,20 +33,21 @@ from apps.passes.permissions import (
 from apps.passes.serializers import (
     GuestPassCommentSerializer,
     GuestPassCreateSerializer,
+    GuestPassListSerializer,
     GuestPassSerializer,
     PassRejectSerializer,
     TodayPassSerializer,
 )
 from apps.users.authentication import RedisTokenAuthentication
 
-STATUS_QUERY_PARAM = "status"
-
-OWNER_ACTIONS = frozenset({
-    "create",
-    "partial_update",
-    "destroy",
-    "cancel",
-})
+OWNER_ACTIONS = frozenset(
+    {
+        "create",
+        "partial_update",
+        "destroy",
+        "cancel",
+    }
+)
 
 REVIEW_ACTIONS = frozenset({"approve", "reject"})
 SECURITY_ACTIONS = frozenset({"today"})
@@ -57,7 +59,9 @@ class GuestPassViewSet(
     viewsets.GenericViewSet,
 ):
     """
-    GET    /passes/               list (each role sees its own part)
+    GET    /passes/               list (each role sees its own part), filters:
+                                  ?status= &pass_type= &visit_date_from=
+                                  &visit_date_to= &building= &search= &page_size=
     POST   /passes/               student creates a pass
     GET    /passes/{id}/          one pass
     PATCH  /passes/{id}/          student changes the comment while pending
@@ -82,14 +86,16 @@ class GuestPassViewSet(
         "options",
     ]
 
+    filterset_class = GuestPassFilter
+    pagination_class = GuestPassPagination
+
     def get_queryset(self) -> QuerySet[GuestPass]:
         passes = services.passes_visible_to(self.request.user)
-        status = self.request.query_params.get(STATUS_QUERY_PARAM)
 
-        if self.action == "list" and status in PassStatus.values:
-            passes = passes.filter(status=status)
+        if self.action == "list":
+            return services.with_list_fields(passes)
 
-        return passes
+        return services.with_detail_fields(passes)
 
     def get_permissions(self) -> list[BasePermission]:
         if self.action in OWNER_ACTIONS:
@@ -107,6 +113,7 @@ class GuestPassViewSet(
 
     def get_serializer_class(self) -> type[serializers.BaseSerializer]:
         return {
+            "list": GuestPassListSerializer,
             "create": GuestPassCreateSerializer,
             "partial_update": GuestPassCommentSerializer,
             "reject": PassRejectSerializer,
@@ -251,8 +258,6 @@ def _call(
         detail = serializers.as_serializer_error(exc)
 
         if NON_FIELD_ERRORS in detail:
-            detail[api_settings.NON_FIELD_ERRORS_KEY] = detail.pop(
-                NON_FIELD_ERRORS
-            )
+            detail[api_settings.NON_FIELD_ERRORS_KEY] = detail.pop(NON_FIELD_ERRORS)
 
         raise serializers.ValidationError(detail) from exc

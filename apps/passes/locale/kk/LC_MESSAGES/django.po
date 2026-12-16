@@ -1,3 +1,4 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: dormdesk passes\n"
@@ -87,15 +88,20 @@ msgid "The visit date must be within the dates of your residency."
 msgstr "Келу күні сіздің орналасу мерзіміңіздің ішінде болуы керек."
 
 #, python-format
-msgid "You cannot have more than %(limit)s pending or approved passes for future dates."
-msgstr "Болашақ күндерге қаралудағы немесе мақұлданған рұқсатнамалар саны %(limit)s-ден аспауы керек."
+msgid ""
+"You cannot have more than %(limit)s pending or approved passes for future "
+"dates."
+msgstr ""
+"Болашақ күндерге қаралудағы немесе мақұлданған рұқсатнамалар саны "
+"%(limit)s-ден аспауы керек."
 
 msgid "A day pass needs both the start and the end time."
 msgstr "Күндізгі рұқсатнама үшін басталу және аяқталу уақытын көрсетіңіз."
 
 #, python-format
 msgid "A day pass is allowed from %(start)s to %(end)s."
-msgstr "Күндізгі рұқсатнама %(start)s пен %(end)s аралығында ғана рұқсат етіледі."
+msgstr ""
+"Күндізгі рұқсатнама %(start)s пен %(end)s аралығында ғана рұқсат етіледі."
 
 msgid "The end of the visit must be later than its start."
 msgstr "Келудің аяқталу уақыты басталу уақытынан кеш болуы керек."
@@ -148,7 +154,8 @@ msgstr "Қонақ рұқсатнамаңыз қабылданбады"
 
 #, python-format
 msgid "The pass for %(guest)s on %(date)s is rejected. Reason: %(reason)s"
-msgstr "%(guest)s үшін %(date)s күнгі рұқсатнама қабылданбады. Себебі: %(reason)s"
+msgstr ""
+"%(guest)s үшін %(date)s күнгі рұқсатнама қабылданбады. Себебі: %(reason)s"
 
 #, python-format
 msgid "Approved guest: %(guest)s"
@@ -180,3 +187,36 @@ msgstr "Мерзімі өткен рұқсатнамалар: %(count)s"
 #, python-format
 msgid "Done: %(count)s"
 msgstr "Орындалды: %(count)s"
+
+msgid "As written in the guest's document."
+msgstr "Қонақтың құжатында жазылғандай."
+
+msgid "ID card or passport number of the guest."
+msgstr "Қонақтың жеке куәлігінің немесе төлқұжатының нөмірі."
+
+msgid "The day of the visit; it must be inside the residency."
+msgstr "Келу күні; ол тұру мерзімінің ішінде болуы керек."
+
+msgid "Only for a day pass: from 08:00."
+msgstr "Тек күндізгі рұқсатнама үшін: 08:00-ден бастап."
+
+msgid "Only for a day pass: until 22:00."
+msgstr "Тек күндізгі рұқсатнама үшін: 22:00-ге дейін."
+
+msgid "Guest"
+msgstr "Қонақ"
+
+msgid "Visit"
+msgstr "Келу"
+
+msgid "Review"
+msgstr "Қарау"
+
+msgid "Dates"
+msgstr "Күндер"
+
+msgid "student"
+msgstr "студент"
+
+msgid "building"
+msgstr "ғимарат"
