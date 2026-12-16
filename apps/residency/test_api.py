@@ -1,3 +1,5 @@
+from django.core.management import call_command
+
 from django.conf import settings
 from django.core import mail
 
@@ -1178,4 +1180,28 @@ class ResidencyAPITests(APITestCase):
 
             self.assertEqual(response.status_code, 200)
             self.assertEqual(cache.get(cache_key), 1)
+
+    def test_seed_residency_command(self) -> None:
+        call_command("seed_residency")
+        call_command("seed_residency")
+
+        applications = HousingApplication.objects.filter(
+            student__email__startswith="residency-demo-",
+        )
+
+        self.assertEqual(applications.count(), 5)
+
+        self.assertEqual(
+            Residency.objects.filter(
+                application__in=applications,
+            ).count(),
+            2,
+        )
+
+        self.assertEqual(
+            ApplicationStatusLog.objects.filter(
+                application__in=applications,
+            ).count(),
+            4,
+        )
 

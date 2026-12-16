@@ -285,3 +285,57 @@ msgstr "Ваша заявка на заселение в %(building)s одобр
 #: tasks.py:40
 msgid "Your housing application has been rejected. Reason: %(reason)s"
 msgstr "Ваша заявка отклонена. Причина: %(reason)s"
+
+msgid "My applications"
+msgstr "Мои заявки"
+
+msgid "Create application"
+msgstr "Создать заявку"
+
+msgid "Cancel application"
+msgstr "Отменить заявку"
+
+msgid "Submit application"
+msgstr "Подать заявку"
+
+msgid "My room"
+msgstr "Моя комната"
+
+msgid "Room type"
+msgstr "Тип комнаты"
+
+msgid "Created at"
+msgstr "Дата создания"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Building"
+msgstr "Корпус"
+
+msgid "Floor"
+msgstr "Этаж"
+
+msgid "Room"
+msgstr "Комната"
+
+msgid "Back to applications"
+msgstr "Вернуться к заявкам"
+
+msgid "Confirm cancellation"
+msgstr "Подтвердить отмену"
+
+msgid "Are you sure you want to cancel this application?"
+msgstr "Вы уверены, что хотите отменить заявку?"
+
+msgid "You have no housing applications."
+msgstr "У вас нет заявок на заселение."
+
+msgid "Approved applications: %(count)s"
+msgstr "Одобрено заявок: %(count)s"
+
+msgid "Rejected applications: %(count)s"
+msgstr "Отклонено заявок: %(count)s"
+
+msgid "Students moved out: %(count)s"
+msgstr "Выселено студентов: %(count)s"

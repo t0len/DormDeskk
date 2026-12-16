@@ -285,3 +285,57 @@ msgstr "Your housing application for %(building)s has been approved."
 #: tasks.py:40
 msgid "Your housing application has been rejected. Reason: %(reason)s"
 msgstr "Your housing application has been rejected. Reason: %(reason)s"
+
+msgid "My applications"
+msgstr "My applications"
+
+msgid "Create application"
+msgstr "Create application"
+
+msgid "Cancel application"
+msgstr "Cancel application"
+
+msgid "Submit application"
+msgstr "Submit application"
+
+msgid "My room"
+msgstr "My room"
+
+msgid "Room type"
+msgstr "Room type"
+
+msgid "Created at"
+msgstr "Created at"
+
+msgid "Back"
+msgstr "Back"
+
+msgid "Building"
+msgstr "Building"
+
+msgid "Floor"
+msgstr "Floor"
+
+msgid "Room"
+msgstr "Room"
+
+msgid "Back to applications"
+msgstr "Back to applications"
+
+msgid "Confirm cancellation"
+msgstr "Confirm cancellation"
+
+msgid "Are you sure you want to cancel this application?"
+msgstr "Are you sure you want to cancel this application?"
+
+msgid "You have no housing applications."
+msgstr "You have no housing applications."
+
+msgid "Approved applications: %(count)s"
+msgstr "Approved applications: %(count)s"
+
+msgid "Rejected applications: %(count)s"
+msgstr "Rejected applications: %(count)s"
+
+msgid "Students moved out: %(count)s"
+msgstr "Students moved out: %(count)s"
