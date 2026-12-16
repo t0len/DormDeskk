@@ -1,9 +1,18 @@
+from apps.residency.pagination import ResidencyPagination
 from rest_framework import mixins, status, viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from django.db.models import Count
+
+from apps.residency.filters import (
+    ApplicationStatusLogFilterSerializer,
+    HousingApplicationFilterSerializer,
+    ResidencyFilterBackend,
+    ResidencyFilterSerializer,
+)
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -72,6 +81,11 @@ class HousingApplicationViewSet(
     serializer_class = HousingApplicationSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
 
+    pagination_class = ResidencyPagination
+
+    filter_backends = [ResidencyFilterBackend]
+    filter_serializer_class = HousingApplicationFilterSerializer
+
     def get_queryset(self):
         user = self.request.user
 
@@ -79,6 +93,11 @@ class HousingApplicationViewSet(
             "student",
             "preferred_building",
             "reviewed_by",
+        ).annotate(
+            status_log_count=Count("status_logs"),
+        ).order_by(
+            "-created_at",
+            "-pk",
         )
 
         if is_student(user):
@@ -250,6 +269,11 @@ class ResidencyViewSet(
         IsResidencyOwner | IsBuildingCommandantOfResidency,
     ]
 
+    pagination_class = ResidencyPagination
+
+    filter_backends = [ResidencyFilterBackend]
+    filter_serializer_class = ResidencyFilterSerializer
+
     def get_queryset(self):
         user = self.request.user
 
@@ -260,6 +284,9 @@ class ResidencyViewSet(
             "bed__room__floor",
             "bed__room__floor__building",
             "application",
+        ).order_by(
+            "-start_date",
+            "-pk",
         )
 
         if is_student(user):
@@ -331,6 +358,11 @@ class ApplicationStatusLogViewSet(
         CanViewApplicationStatusLog,
     ]
 
+    filter_backends = [ResidencyFilterBackend]
+    filter_serializer_class = ApplicationStatusLogFilterSerializer
+
+    pagination_class = ResidencyPagination
+
     def get_queryset(self):
         user = self.request.user
 
@@ -339,7 +371,10 @@ class ApplicationStatusLogViewSet(
             "application__student",
             "application__preferred_building",
             "changed_by",
-        ).order_by("-created_at")
+        ).order_by(
+            "-created_at",
+            "-pk",
+        )
 
         if is_student(user):
             return queryset.filter(application__student=user)

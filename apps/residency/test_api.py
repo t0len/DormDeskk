@@ -1,3 +1,8 @@
+from types import SimpleNamespace
+
+from apps.residency.api_views import HousingApplicationViewSet
+from apps.residency.serializers import HousingApplicationSerializer
+
 from django.contrib import admin
 from django.test import RequestFactory
 from django.urls import reverse
@@ -796,3 +801,199 @@ class ResidencyAPITests(APITestCase):
             "residency/residency_detail.html",
         )
         self.assertIsNone(response.context.get("residency"))
+
+
+    def test_filter_applications_by_status(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            f"{self.BASE_URL}applications/",
+            {"status": ApplicationStatus.PENDING},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        ids = [item["id"] for item in self.get_items(response)]
+        self.assertIn(self.application.pk, ids)
+
+    def test_filter_foreign_application(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            f"{self.BASE_URL}applications/",
+            {"preferred_building": self.other_building.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.get_items(response), [])
+
+    def test_filter_invalid_status(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            f"{self.BASE_URL}applications/",
+            {"status": "invalid"},
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_filter_invalid_building(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            f"{self.BASE_URL}applications/",
+            {"preferred_building": -1},
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_filter_residencies(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            f"{self.BASE_URL}residencies/",
+            {
+                "building": self.building.pk,
+                "status": ResidencyStatus.ACTIVE,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        ids = [item["id"] for item in self.get_items(response)]
+        self.assertIn(self.residency.pk, ids)
+
+    def test_filter_status_logs(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            f"{self.BASE_URL}status-logs/",
+            {
+                "application": self.application.pk,
+                "new_status": ApplicationStatus.APPROVED,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        ids = [item["id"] for item in self.get_items(response)]
+        self.assertIn(self.log.pk, ids)
+
+    def test_detail_ignores_list_filters(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            self.application_url(self.application.pk),
+            {"status": ApplicationStatus.APPROVED},
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+
+    def test_nested_building_details(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            self.application_url(self.application.pk),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["preferred_building"],
+            self.building.pk,
+        )
+        self.assertEqual(
+            response.data["preferred_building_details"]["name"],
+            self.building.name,
+        )
+
+    def test_nested_bed_details(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            self.residency_url(self.residency.pk),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["bed_details"]["room"]["number"],
+            self.room.number,
+        )
+        self.assertEqual(
+            response.data["bed_details"]["room"]["building"]["id"],
+            self.building.pk,
+        )
+
+    def test_nested_application_log_details(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            self.log_url(self.log.pk),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["application_details"]["id"],
+            self.application.pk,
+        )
+
+
+    def test_application_status_log_count(self) -> None:
+        self.client.force_authenticate(user=self.student)
+
+        response = self.client.get(
+            self.application_url(self.application.pk),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data["status_log_count"],
+            ApplicationStatusLog.objects.filter(
+                application=self.application,
+            ).count(),
+        )
+
+
+    def test_application_query_optimization(self) -> None:
+        self.other_application.preferred_building = self.building
+        self.other_application.save()
+
+        view = HousingApplicationViewSet()
+        view.request = SimpleNamespace(user=self.commandant)
+
+        with self.assertNumQueries(1):
+            data = HousingApplicationSerializer(
+                view.get_queryset(),
+                many=True,
+            ).data
+
+            self.assertEqual(len(data), 2)
+
+
+    def test_custom_pagination(self) -> None:
+        self.other_application.preferred_building = self.building
+        self.other_application.save()
+
+        self.client.force_authenticate(user=self.commandant)
+
+        response = self.client.get(
+            f"{self.BASE_URL}applications/",
+            {"page": 1, "page_size": 1},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 2)
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertIsNotNone(response.data["next"])
+
+        first_id = response.data["results"][0]["id"]
+
+        response = self.client.get(
+            f"{self.BASE_URL}applications/",
+            {"page": 2, "page_size": 1},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertNotEqual(
+            response.data["results"][0]["id"],
+            first_id,
+        )
+
