@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "My room" %}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{% trans "My room" %}</h1>
+
+    {% if residency %}
+        <p>{% trans "Building" %}: {{ residency.bed.room.floor.building.name }}</p>
+        <p>{% trans "Floor" %}: {{ residency.bed.room.floor.number }}</p>
+        <p>{% trans "Room" %}: {{ residency.bed.room.number }}</p>
+        <p>{% trans "Bed" %}: {{ residency.bed.number }}</p>
+        <p>{% trans "Status" %}: {{ residency.get_status_display }}</p>
+        <p>{% trans "Start date" %}: {{ residency.start_date }}</p>
+        <p>{% trans "Planned end date" %}: {{ residency.planned_end_date }}</p>
+    {% else %}
+        <p>{% trans "No active residency found." %}</p>
+    {% endif %}
+
+    <a href="{% url 'residency:application_list' %}">
+        {% trans "Back to applications" %}
+    </a>
+</div>
+{% endblock %}

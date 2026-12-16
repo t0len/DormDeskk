@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from django.core.exceptions import ValidationError
+from django.utils import timezone
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -69,10 +70,12 @@ class HousingApplication(TimeStampedModel):
     def clean(self) -> None:
         super().clean()
 
-        if self.status == ApplicationStatus.PENDING:
+        if self.student_id and self.status == ApplicationStatus.PENDING:
             existing_pending = HousingApplication.objects.filter(
-                student=self.student, status=ApplicationStatus.PENDING
+                student_id=self.student_id,
+                status=ApplicationStatus.PENDING,
             ).exclude(pk=self.pk)
+
             if existing_pending.exists():
                 raise ValidationError(
                     _("You already have a pending housing application.")
@@ -151,41 +154,70 @@ class Residency(TimeStampedModel):
             )
 
         if self.status == ResidencyStatus.ACTIVE:
-            active_res = Residency.objects.filter(
-                student=self.student, status=ResidencyStatus.ACTIVE
+            if self.student_id:
+                active_residency = Residency.objects.filter(
+                    student_id=self.student_id, 
+                    status=ResidencyStatus.ACTIVE,
             ).exclude(pk=self.pk)
-            if active_res.exists():
-                raise ValidationError(_("The student already has an active residency."))
+                
+                if active_residency.exists():
+                    raise ValidationError(
+                         _("The student already has an active residency.")
+                    )
+            try:
+                bed = self.bed if self.bed_id else None
+            except ObjectDoesNotExist:
+                bed = None
 
-        if (
-            self.status == ResidencyStatus.ACTIVE
-            and self.bed_id
-            and self.bed.state != BedState.NORMAL
-        ):
-            raise ValidationError({"bed": _("The selected bed is unavailable.")})
+            if bed is not None and bed.state != BedState.NORMAL:
+                raise ValidationError(
+                    {"bed": _("The selected bed is unavailable.")}
+                )
 
-        if self.status == ResidencyStatus.ACTIVE and hasattr(self, "bed") and self.bed:
-            end_check = self.planned_end_date
-            overlapping = Residency.objects.filter(
-                bed=self.bed, status=ResidencyStatus.ACTIVE
-            ).exclude(pk=self.pk)
+            if self.bed_id and self.start_date and self.planned_end_date:
+                overlapping = Residency.objects.filter(
+                    bed_id=self.bed_id,
+                    status=ResidencyStatus.ACTIVE,
+                    start_date__lte=self.planned_end_date,
+                ).filter(
+                    models.Q(actual_end_date__gte=self.start_date)
+                    | models.Q(
+                        actual_end_date__isnull=True,
+                        planned_end_date__gte=self.start_date,
+                    )
+                ).exclude(pk=self.pk)
 
-            for existing in overlapping:
-                exist_start = existing.start_date
-                exist_end = existing.actual_end_date or existing.planned_end_date
-                if not (end_check < exist_start or self.start_date > exist_end):
+                if overlapping.exists():
                     raise ValidationError(
                         _("The bed has an overlapping active residency.")
                     )
+        if self.status == ResidencyStatus.ENDED:
+            if not self.actual_end_date:
+                raise ValidationError(
+                    {
+                        "actual_end_date": _(
+                            "The actual end date is required when moving out"
+                        )
+                    }
+                )
 
-        if self.status == ResidencyStatus.ENDED and not self.actual_end_date:
-            raise ValidationError(
-                {
-                    "actual_end_date": (
-                        _("The actual end date is required when moving out.")
-                    )
-                }
-            )
+            if self.start_date and self.actual_end_date < self.start_date:
+                raise ValidationError(
+                    {
+                        "actual_end_date": _(
+                            "The actual end date cannot be before the start date."
+                        )
+                    }
+                )
+
+            if self.actual_end_date > timezone.localdate():
+                raise ValidationError(
+                    {
+                        "actual_end_date": _(
+                            "The move out date cannot be in the future."
+                        )
+                    }
+                )
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         self.full_clean()

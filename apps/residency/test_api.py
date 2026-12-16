@@ -1,3 +1,7 @@
+from django.contrib import admin
+from django.test import RequestFactory
+from django.urls import reverse
+
 from datetime import date
 from unittest.mock import patch
 
@@ -536,3 +540,259 @@ class ResidencyAPITests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 429)
+
+
+    def test_admin_commandant_queryset(self) -> None:
+        request = RequestFactory().get("/admin/")
+        request.user = self.commandant
+
+        model_admin = admin.site._registry[HousingApplication]
+        queryset = model_admin.get_queryset(request)
+
+        self.assertIn(self.application, queryset)
+        self.assertNotIn(self.other_application, queryset)
+
+    def test_admin_security_access_denied(self) -> None:
+        request = RequestFactory().get("/admin/")
+        request.user = self.security
+
+        for model in (
+            HousingApplication,
+            Residency,
+            ApplicationStatusLog,
+        ):
+            model_admin = admin.site._registry[model]
+
+            self.assertFalse(
+                model_admin.has_view_permission(request)
+            )
+            self.assertFalse(
+                model_admin.get_queryset(request).exists()
+            )
+
+    def test_admin_status_log_is_read_only(self) -> None:
+        request = RequestFactory().get("/admin/")
+        request.user = self.commandant
+
+        model_admin = admin.site._registry[ApplicationStatusLog]
+
+        self.assertTrue(
+            model_admin.has_view_permission(request, self.log)
+        )
+        self.assertFalse(
+            model_admin.has_add_permission(request)
+        )
+        self.assertFalse(
+            model_admin.has_change_permission(request, self.log)
+        )
+        self.assertFalse(
+            model_admin.has_delete_permission(request, self.log)
+        )
+
+    def test_admin_approve_application(self) -> None:
+        self.client.force_login(self.commandant)
+
+        url = reverse(
+            "admin:residency_housingapplication_changelist"
+        )
+
+        with (
+            patch(
+                "apps.residency.business."
+                "notify_application_decision.delay"
+            ) as task,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            response = self.client.post(
+                url,
+                {
+                    "action": "make_approved",
+                    "_selected_action": [self.application.pk],
+                    "index": 0,
+                },
+            )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.application.refresh_from_db()
+
+        self.assertEqual(
+            self.application.status,
+            ApplicationStatus.APPROVED,
+        )
+        self.assertIsNotNone(self.application.reviewed_at)
+        task.assert_called_once_with(self.application.pk)
+
+    def test_admin_move_out(self) -> None:
+        self.client.force_login(self.commandant)
+
+        url = reverse(
+            "admin:residency_residency_changelist"
+        )
+
+        with (
+            patch(
+                "apps.residency.business."
+                "rebuild_building_occupancy.delay"
+            ) as cache_task,
+            patch(
+                "apps.residency.business."
+                "notify_student_move_out.delay"
+            ) as notify_task,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            response = self.client.post(
+                url,
+                {
+                    "action": "evict_residents",
+                    "_selected_action": [self.residency.pk],
+                    "index": 0,
+                },
+            )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.residency.refresh_from_db()
+
+        self.assertEqual(
+            self.residency.status,
+            ResidencyStatus.ENDED,
+        )
+        self.assertIsNotNone(self.residency.actual_end_date)
+
+        cache_task.assert_called_once_with(self.building.pk)
+        notify_task.assert_called_once_with(self.residency.pk)
+
+    def test_web_anonymous_redirect(self) -> None:
+        response = self.client.get("/residency/applications/")
+
+        self.assertEqual(response.status_code, 302)
+
+    def test_web_non_student_access_denied(self) -> None:
+        for user in (self.commandant, self.security):
+            self.client.force_login(user)
+
+            response = self.client.get("/residency/applications/")
+
+            self.assertEqual(response.status_code, 403)
+
+    def test_web_application_list(self) -> None:
+        self.client.force_login(self.student)
+
+        response = self.client.get("/residency/applications/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "residency/application_list.html",
+        )
+        self.assertIn(
+            self.application,
+            response.context["applications"],
+        )
+        self.assertNotIn(
+            self.other_application,
+            response.context["applications"],
+        )
+
+    def test_web_create_application(self) -> None:
+        self.application.status = ApplicationStatus.CANCELLED
+        self.application.save()
+
+        self.client.force_login(self.student)
+
+        response = self.client.post(
+            "/residency/applications/create/",
+            {
+                "preferred_building": self.building.pk,
+                "preferred_room_type": RoomType.DOUBLE,
+                "comment": "New web application",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertTrue(
+            HousingApplication.objects.filter(
+                student=self.student,
+                comment="New web application",
+                status=ApplicationStatus.PENDING,
+            ).exists()
+        )
+
+    def test_web_duplicate_application(self) -> None:
+        self.client.force_login(self.student)
+
+        response = self.client.post(
+            "/residency/applications/create/",
+            {
+                "preferred_building": self.building.pk,
+                "preferred_room_type": RoomType.DOUBLE,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].errors)
+
+        self.assertEqual(
+            HousingApplication.objects.filter(
+                student=self.student,
+                status=ApplicationStatus.PENDING,
+            ).count(),
+            1,
+        )
+
+    def test_web_cancel_application(self) -> None:
+        self.client.force_login(self.student)
+
+        response = self.client.post(
+            f"/residency/applications/{self.application.pk}/cancel/"
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.application.refresh_from_db()
+
+        self.assertEqual(
+            self.application.status,
+            ApplicationStatus.CANCELLED,
+        )
+
+        self.assertTrue(
+            ApplicationStatusLog.objects.filter(
+                application=self.application,
+                new_status=ApplicationStatus.CANCELLED,
+            ).exists()
+        )
+
+    def test_web_foreign_application_cancel_denied(self) -> None:
+        self.client.force_login(self.student)
+
+        response = self.client.post(
+            f"/residency/applications/{self.other_application.pk}/cancel/"
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_web_my_room(self) -> None:
+        self.client.force_login(self.student)
+
+        response = self.client.get("/residency/my-room/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["residency"],
+            self.residency,
+        )
+
+    def test_web_my_room_without_residency(self) -> None:
+        self.client.force_login(self.other_student)
+
+        response = self.client.get("/residency/my-room/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            "residency/residency_detail.html",
+        )
+        self.assertIsNone(response.context.get("residency"))

@@ -76,6 +76,41 @@ class ResidencyRegressionTests(TestCase):
         cls.start_date = date(2026, 9, 1)
         cls.end_date = date(2027, 6, 1)
 
+    def test_bed_after_planned_end_date(self) -> None:
+        self.create_residency()
+
+        self.assertFalse(
+            bed_is_occupied(
+                self.normal_bed,
+                date(2027, 6, 2),
+            )
+        )
+
+    def test_actual_end_date_takes_priority(self) -> None:
+        residency = self.create_residency()
+        residency.actual_end_date = date(2026, 12, 1)
+        residency.save()
+
+        self.assertFalse(
+            bed_is_occupied(
+                self.normal_bed,
+                date(2026, 12, 2),
+            )
+        )
+
+    def test_bed_is_vacant_after_move_out(self) -> None:
+        residency = self.create_residency()
+        residency.status = ResidencyStatus.ENDED
+        residency.actual_end_date = date(2026, 12, 1)
+        residency.save()
+
+        self.assertFalse(
+            bed_is_occupied(
+                self.normal_bed,
+                date(2026, 12, 2),
+            )
+        )
+
     def create_residency(self) -> Residency:
         return Residency.objects.create(
             student=self.student,
@@ -184,6 +219,66 @@ class ResidencyRegressionTests(TestCase):
     def test_student_without_residency(self) -> None:
         self.assertIsNone(active_residency_for(self.other_student))
 
+
+    def test_application_without_student_is_invalid(self) -> None:
+        application = HousingApplication(
+            preferred_building=self.building,
+            preferred_room_type=RoomType.DOUBLE,
+        )
+
+        with self.assertRaises(ValidationError) as context:
+            application.full_clean()
+
+        self.assertIn("student", context.exception.message_dict)
+
+    def test_residency_without_dates_is_invalid(self) -> None:
+        self.create_residency()
+
+        residency = Residency(
+            student=self.other_student,
+            bed=self.normal_bed,
+            status=ResidencyStatus.ACTIVE,
+        )
+
+        with self.assertRaises(ValidationError) as context:
+            residency.full_clean()
+
+        self.assertIn("start_date", context.exception.message_dict)
+        self.assertIn("planned_end_date", context.exception.message_dict)
+
+    def test_move_out_before_start_date_is_invalid(self) -> None:
+        residency = self.create_residency()
+        residency.status = ResidencyStatus.ENDED
+        residency.actual_end_date = date(2026, 8, 31)
+
+        with self.assertRaises(ValidationError) as context:
+            residency.full_clean()
+
+        self.assertIn(
+            "actual_end_date",
+            context.exception.message_dict,
+        )
+
+    def test_future_move_out_date_is_invalid(self) -> None:
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        residency = self.create_residency()
+        residency.status = ResidencyStatus.ENDED
+        residency.actual_end_date = (
+            timezone.localdate() + timedelta(days=1)
+        )
+
+        with self.assertRaises(ValidationError) as context:
+            residency.full_clean()
+
+        self.assertIn(
+            "actual_end_date",
+            context.exception.message_dict,
+        )
+
+        
 
 class ResidencySerializerTests(TestCase):
     @classmethod
