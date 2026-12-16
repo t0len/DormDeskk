@@ -1,9 +1,12 @@
 from functools import partial
+from typing import TypedDict
 
+from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
-from django.db.models import QuerySet
+from django.db.models import Count, IntegerField, OuterRef, QuerySet, Subquery
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -15,9 +18,17 @@ from apps.tickets.constants import (
     TicketPriority,
 )
 from apps.tickets.models import Ticket, TicketComment
+from apps.tickets.tasks import (
+    notify_commandant_new_ticket,
+    notify_student_status_changed,
+)
 from apps.users.models import User
 from apps.users.services import is_commandant, is_student
-from apps.tickets.tasks import notify_commandant_new_ticket, notify_student_status_changed
+
+
+class TicketContentChanges(TypedDict, total=False):
+    description: str
+    photo: str | UploadedFile
 
 
 def residency_for_new_ticket(user: User) -> Residency | None:
@@ -81,7 +92,9 @@ def change_ticket_status(
     ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
 
     if not commandant_manages_ticket(actor, ticket):
-        raise PermissionDenied(_("Only the building commandant can change this ticket."))
+        raise PermissionDenied(
+            _("Only the building commandant can change this ticket.")
+        )
 
     if new_status not in ALLOWED_STATUS_TRANSITION.get(ticket.status, ()):
         raise ValidationError(_("This status transition is not allowed."))
@@ -115,7 +128,9 @@ def assign_ticket(*, ticket_id: int, actor: User, assigned_to: User | None) -> T
     ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
 
     if not commandant_manages_ticket(actor, ticket):
-        raise PermissionDenied(_("Only the building commandant can assign this ticket."))
+        raise PermissionDenied(
+            _("Only the building commandant can assign this ticket.")
+        )
 
     if assigned_to is not None and not assigned_to.is_active:
         raise ValidationError({"assigned_to": _("Select an active user.")})
@@ -132,7 +147,7 @@ def get_tickets_for_student(student_id: int) -> QuerySet[Ticket]:
     )
 
 
-def tickets_visible_to(actor):
+def tickets_visible_to(actor: User | AnonymousUser) -> QuerySet[Ticket]:
     tickets = Ticket.objects.select_related(
         "author",
         "assigned_to",
@@ -143,12 +158,33 @@ def tickets_visible_to(actor):
         return tickets.filter(author_id=actor.pk)
 
     if is_commandant(actor):
-        return tickets.filter(residency__bed__room__floor__building__commandant_id=actor.pk)
+        return tickets.filter(
+            residency__bed__room__floor__building__commandant_id=actor.pk,
+        )
 
     return tickets.none()
 
 
-def commandant_manages_ticket(actor: User, ticket: Ticket) -> bool:
+def with_comment_counts(tickets: QuerySet[Ticket]) -> QuerySet[Ticket]:
+    comment_counts = (
+        TicketComment.objects.filter(ticket_id=OuterRef("pk"))
+        .order_by()
+        .values("ticket_id")
+        .annotate(total=Count("pk"))
+        .values("total")
+    )
+    return tickets.select_related(None).annotate(
+        comments_count=Coalesce(
+            Subquery(comment_counts, output_field=IntegerField()),
+            0,
+        ),
+    )
+
+
+def commandant_manages_ticket(
+    actor: User | AnonymousUser,
+    ticket: Ticket,
+) -> bool:
     return (
         is_commandant(actor)
         and ticket.residency.bed.room.floor.building.commandant_id == actor.pk
@@ -156,7 +192,12 @@ def commandant_manages_ticket(actor: User, ticket: Ticket) -> bool:
 
 
 @transaction.atomic
-def update_ticket_content(*, ticket_id, actor, changes):
+def update_ticket_content(
+    *,
+    ticket_id: int,
+    actor: User,
+    changes: TicketContentChanges,
+) -> Ticket:
     ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
 
     if not is_student(actor) or ticket.author_id != actor.pk:
@@ -175,7 +216,12 @@ def update_ticket_content(*, ticket_id, actor, changes):
     return ticket
 
 
-def _lock_own_open_comment(*, ticket_id, comment_id, actor):
+def _lock_own_open_comment(
+    *,
+    ticket_id: int,
+    comment_id: int,
+    actor: User,
+) -> TicketComment:
     ticket = Ticket.objects.select_for_update().get(pk=ticket_id)
     comment = TicketComment.objects.select_for_update().get(
         pk=comment_id,
@@ -196,7 +242,13 @@ def _lock_own_open_comment(*, ticket_id, comment_id, actor):
 
 
 @transaction.atomic
-def update_ticket_comment(*, ticket_id, comment_id, actor, text):
+def update_ticket_comment(
+    *,
+    ticket_id: int,
+    comment_id: int,
+    actor: User,
+    text: str,
+) -> TicketComment:
     comment = _lock_own_open_comment(
         ticket_id=ticket_id,
         comment_id=comment_id,
@@ -210,7 +262,12 @@ def update_ticket_comment(*, ticket_id, comment_id, actor, text):
 
 
 @transaction.atomic
-def delete_ticket_comment(*, ticket_id, comment_id, actor):
+def delete_ticket_comment(
+    *,
+    ticket_id: int,
+    comment_id: int,
+    actor: User,
+) -> None:
     comment = _lock_own_open_comment(
         ticket_id=ticket_id,
         comment_id=comment_id,

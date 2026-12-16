@@ -1,5 +1,3 @@
-from typing import Any
-
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.core.validators import MaxLengthValidator
@@ -91,7 +89,9 @@ class Ticket(TimeStampedModel):
             if self.residency_id:
                 residency = self.residency
                 if self.author_id and residency.student_id != self.author_id:
-                    errors["residency"] = gettext("The residency must belong to the ticket author.")
+                    errors["residency"] = gettext(
+                        "The residency must belong to the ticket author."
+                    )
                 # Existing repairs can still be processed after the student leaves.
                 if previous is None:
                     today = timezone.localdate()
@@ -100,9 +100,13 @@ class Ticket(TimeStampedModel):
                         residency.status != ResidencyStatus.ACTIVE
                         or not residency.start_date <= today <= end_date
                     ):
-                        errors["residency"] = gettext("An active residency is required.")
+                        errors["residency"] = gettext(
+                            "An active residency is required."
+                        )
         except ObjectDoesNotExist:
-            errors["__all__"] = gettext("The selected author or residency does not exist.")
+            errors["__all__"] = gettext(
+                "The selected author or residency does not exist."
+            )
         if previous is None:
             if self.status != TicketStatus.NEW:
                 errors["status"] = gettext("A new ticket must have status New.")
@@ -111,7 +115,9 @@ class Ticket(TimeStampedModel):
                 previous.author_id,
                 previous.residency_id,
             ):
-                errors["__all__"] = gettext("The author and residency cannot be changed.")
+                errors["__all__"] = gettext(
+                    "The author and residency cannot be changed."
+                )
             if self.status != previous.status and self.status not in (
                 ALLOWED_STATUS_TRANSITION.get(previous.status, frozenset())
             ):
@@ -123,7 +129,7 @@ class Ticket(TimeStampedModel):
         if errors:
             raise ValidationError(errors)
 
-    def save(self, *args: Any, **kwargs: Any) -> None:
+    def save(self, *args: object, **kwargs: object) -> None:
         self.full_clean()
         super().save(*args, **kwargs)
 
@@ -167,14 +173,22 @@ class TicketComment(TimeStampedModel):
             if self.author_id:
                 if is_student(self.author):
                     if self.ticket_id and self.ticket.author_id != self.author_id:
-                        raise ValidationError(gettext("You cannot comment on another student's ticket."))
+                        raise ValidationError(
+                            gettext("You cannot comment on another student's ticket.")
+                        )
                     if self.ticket_id and self.ticket.status in CLOSED_STATUSES:
-                        raise ValidationError(gettext("You cannot comment on a closed ticket."))
+                        raise ValidationError(
+                            gettext("You cannot comment on a closed ticket.")
+                        )
                 elif not is_commandant(self.author):
-                    raise ValidationError(gettext("Only students and commandants can comment."))
+                    raise ValidationError(
+                        gettext("Only students and commandants can comment.")
+                    )
         except ObjectDoesNotExist as exc:
-            raise ValidationError(gettext("The author or ticket does not exist.")) from exc
+            raise ValidationError(
+                gettext("The author or ticket does not exist.")
+            ) from exc
 
-    def save(self, *args: Any, **kwargs: Any) -> None:
+    def save(self, *args: object, **kwargs: object) -> None:
         self.full_clean()
         super().save(*args, **kwargs)

@@ -1,8 +1,11 @@
 from rest_framework import serializers
+
 from django.contrib.auth import get_user_model
 
-from apps.tickets.models import Ticket, TicketComment
 from apps.tickets.constants import TICKET_COMMENT_MAXIMUM_LENGTH, TicketStatus
+from apps.tickets.models import Ticket, TicketComment
+from apps.users.models import User
+
 
 class TicketReadSerializer(serializers.ModelSerializer):
     class Meta:
@@ -25,6 +28,39 @@ class TicketReadSerializer(serializers.ModelSerializer):
 
         read_only_fields = fields
 
+
+class TicketListSerializer(TicketReadSerializer):
+    comments_count = serializers.IntegerField(read_only=True)
+
+    class Meta(TicketReadSerializer.Meta):
+        fields = (*TicketReadSerializer.Meta.fields, "comments_count")
+        read_only_fields = fields
+
+
+class TicketUserSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id", "first_name", "last_name")
+        read_only_fields = fields
+
+
+class TicketDetailSerializer(TicketReadSerializer):
+    author_details = TicketUserSummarySerializer(source="author", read_only=True)
+    assignee_details = TicketUserSummarySerializer(
+        source="assigned_to",
+        read_only=True,
+        allow_null=True,
+    )
+
+    class Meta(TicketReadSerializer.Meta):
+        fields = (
+            *TicketReadSerializer.Meta.fields,
+            "author_details",
+            "assignee_details",
+        )
+        read_only_fields = fields
+
+
 class TicketCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ticket
@@ -36,10 +72,12 @@ class TicketCreateSerializer(serializers.ModelSerializer):
             "priority",
         )
 
+
 class TicketUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ticket
         fields = ("description", "photo")
+
 
 class CommentReadSerializer(serializers.ModelSerializer):
     class Meta:
@@ -54,10 +92,12 @@ class CommentReadSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
+
 class CommentWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = TicketComment
         fields = ("text",)
+
 
 class TicketStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=TicketStatus.choices)
@@ -68,6 +108,7 @@ class TicketStatusSerializer(serializers.Serializer):
         allow_blank=True,
         max_length=TICKET_COMMENT_MAXIMUM_LENGTH,
     )
+
 
 class TicketAssignmentSerializer(serializers.Serializer):
     assigned_to = serializers.PrimaryKeyRelatedField(

@@ -6,7 +6,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
-from django.utils.translation import gettext, gettext_lazy as _
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from apps.tickets.constants import (
     TICKET_COMMENT_MAXIMUM_LENGTH,
@@ -14,7 +15,13 @@ from apps.tickets.constants import (
 )
 from apps.tickets.forms import TicketStatusForm
 from apps.tickets.models import Ticket, TicketComment
-from apps.tickets.services import add_ticket_comment, change_ticket_status, commandant_manages_ticket
+from apps.tickets.services import (
+    add_ticket_comment,
+    change_ticket_status,
+    commandant_manages_ticket,
+    tickets_visible_to,
+)
+from apps.users.models import User
 from apps.users.services import is_commandant
 
 
@@ -38,7 +45,7 @@ class TicketAdminForm(forms.ModelForm):
             "assigned_to",
         ]
 
-    def clean_assigned_to(self):
+    def clean_assigned_to(self) -> User | None:
         assignee = self.cleaned_data["assigned_to"]
 
         if (
@@ -95,14 +102,24 @@ class TicketAdmin(admin.ModelAdmin):
         "author__last_name",
         "author__student_profile__student_number",
     )
-    list_filter = ("status", "category", "residency__bed__room__floor__building")
-    list_select_related = ("author", "assigned_to", "residency")
+    list_filter = (
+        "status",
+        "category",
+        "priority",
+        "residency__bed__room__floor__building",
+    )
+    list_select_related = (
+        "author",
+        "assigned_to",
+        "residency__bed__room__floor__building",
+    )
     readonly_fields = (
         "author",
         "residency",
         "status",
         "created_at",
         "closed_at",
+        "escalated_at",
         "updated_at",
     )
     fields = (
@@ -116,6 +133,7 @@ class TicketAdmin(admin.ModelAdmin):
         "assigned_to",
         "status",
         "closed_at",
+        "escalated_at",
         "created_at",
         "updated_at",
         "new_comment",
@@ -246,7 +264,7 @@ class TicketAdmin(admin.ModelAdmin):
             title=_("Reject tickets"),
         )
 
-    def get_queryset(self, request):
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Ticket]:
         queryset = super().get_queryset(request)
         if not is_commandant(request.user):
             return queryset.none()
@@ -255,11 +273,66 @@ class TicketAdmin(admin.ModelAdmin):
             residency__bed__room__floor__building__commandant_id=request.user.pk,
         )
 
-    def has_view_permission(self, request, obj=None):
+    def has_view_permission(
+        self,
+        request: HttpRequest,
+        obj: Ticket | None = None,
+    ) -> bool:
         if obj is None:
             return is_commandant(request.user)
 
         return commandant_manages_ticket(request.user, obj)
 
-    def has_change_permission(self, request, obj=None):
+    def has_change_permission(
+        self,
+        request: HttpRequest,
+        obj: Ticket | None = None,
+    ) -> bool:
         return self.has_view_permission(request, obj)
+
+
+@admin.register(TicketComment)
+class TicketCommentAdmin(admin.ModelAdmin):
+    list_display = ("id", "ticket", "author", "created_at")
+    list_filter = ("ticket__status", "created_at")
+    search_fields = ("ticket__title", "author__email", "text")
+    date_hierarchy = "created_at"
+    list_select_related = ("ticket", "author")
+    fields = ("ticket", "author", "text", "created_at", "updated_at")
+    readonly_fields = fields
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[TicketComment]:
+        queryset = super().get_queryset(request)
+        if not is_commandant(request.user):
+            return queryset.none()
+        ticket_ids = tickets_visible_to(request.user).values("pk")
+        return queryset.filter(ticket_id__in=ticket_ids)
+
+    def has_view_permission(
+        self,
+        request: HttpRequest,
+        obj: TicketComment | None = None,
+    ) -> bool:
+        if obj is None:
+            return is_commandant(request.user)
+        return commandant_manages_ticket(request.user, obj.ticket)
+
+    def has_module_permission(self, request: HttpRequest) -> bool:
+        return self.has_view_permission(request)
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(
+        self,
+        request: HttpRequest,
+        obj: TicketComment | None = None,
+    ) -> bool:
+        return False
+
+    def has_delete_permission(
+        self,
+        request: HttpRequest,
+        obj: TicketComment | None = None,
+    ) -> bool:
+        return False
