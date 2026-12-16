@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Cancel application" %}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{% trans "Cancel application" %}</h1>
+
+    <p>{% trans "Are you sure you want to cancel this application?" %}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <button type="submit">
+            {% trans "Confirm cancellation" %}
+        </button>
+
+        <a href="{% url 'residency:application_list' %}">
+            {% trans "Back" %}
+        </a>
+    </form>
+</div>
+{% endblock %}

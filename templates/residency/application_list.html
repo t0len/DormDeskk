@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Housing applications" %}{% endblock %}
+
+{% block content %}
+<h1>{% trans "My applications" %}</h1>
+
+<p>
+    <a class="button" href="{% url 'residency:application_create' %}">
+        {% trans "Create application" %}
+    </a>
+
+    <a class="button" href="{% url 'residency:my_residency' %}">
+        {% trans "My room" %}
+    </a>
+</p>
+
+{% for application in applications %}
+<div class="card">
+    <h2>{{ application.preferred_building.name }}</h2>
+
+    <p>{% trans "Room type" %}: {{ application.get_preferred_room_type_display }}</p>
+    <p>{% trans "Status" %}: {{ application.get_status_display }}</p>
+    <p>{% trans "Created at" %}: {{ application.created_at }}</p>
+    <p>{{ application.comment }}</p>
+
+    {% if application.rejection_reason %}
+        <p>{% trans "Rejection reason" %}: {{ application.rejection_reason }}</p>
+    {% endif %}
+
+    {% if application.status == "pending" %}
+        <a href="{% url 'residency:application_cancel' application.pk %}">
+            {% trans "Cancel application" %}
+        </a>
+    {% endif %}
+</div>
+{% empty %}
+<div class="card">
+    <p>{% trans "You have no housing applications." %}</p>
+</div>
+{% endfor %}
+{% endblock %}

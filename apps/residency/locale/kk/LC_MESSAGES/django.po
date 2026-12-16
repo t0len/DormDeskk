@@ -285,3 +285,57 @@ msgstr "%(building)s жатақханасына орналасу өтініші�
 #: tasks.py:40
 msgid "Your housing application has been rejected. Reason: %(reason)s"
 msgstr "Өтінішіңіз қабылданбады. Себебі: %(reason)s"
+
+msgid "My applications"
+msgstr "Менің өтініштерім"
+
+msgid "Create application"
+msgstr "Өтініш жасау"
+
+msgid "Cancel application"
+msgstr "Өтініштен бас тарту"
+
+msgid "Submit application"
+msgstr "Өтініш беру"
+
+msgid "My room"
+msgstr "Менің бөлмем"
+
+msgid "Room type"
+msgstr "Бөлме түрі"
+
+msgid "Created at"
+msgstr "Жасалған күні"
+
+msgid "Back"
+msgstr "Артқа"
+
+msgid "Building"
+msgstr "Жатақхана"
+
+msgid "Floor"
+msgstr "Қабат"
+
+msgid "Room"
+msgstr "Бөлме"
+
+msgid "Back to applications"
+msgstr "Өтініштерге оралу"
+
+msgid "Confirm cancellation"
+msgstr "Бас тартуды растау"
+
+msgid "Are you sure you want to cancel this application?"
+msgstr "Өтініштен бас тартқыңыз келетініне сенімдісіз бе?"
+
+msgid "You have no housing applications."
+msgstr "Сізде орналасуға өтініштер жоқ."
+
+msgid "Approved applications: %(count)s"
+msgstr "Мақұлданған өтініштер: %(count)s"
+
+msgid "Rejected applications: %(count)s"
+msgstr "Қабылданбаған өтініштер: %(count)s"
+
+msgid "Students moved out: %(count)s"
+msgstr "Шығарылған студенттер: %(count)s"

@@ -1,3 +1,4 @@
+from datetime import date
 from functools import partial
 
 from django.core.exceptions import ValidationError
@@ -6,7 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.housing.constants import BedState
-from apps.housing.models import Bed
+from apps.housing.models import Bed, Building
 from apps.housing.tasks import rebuild_building_occupancy
 from apps.residency.constants import ApplicationStatus, ResidencyStatus
 from apps.residency.models import (
@@ -21,12 +22,15 @@ from apps.residency.tasks import (
 from apps.users.models import User
 
 
-def require_pending(application):
+def require_pending(application: HousingApplication) -> None:
     if application.status != ApplicationStatus.PENDING:
         raise ValidationError(_("Only pending applications can be processed."))
 
 
-def require_owner(application, actor):
+def require_owner(
+    application: HousingApplication,
+    actor: User,
+) -> None:
     if (
         not actor.is_active
         or actor.role != User.Role.STUDENT
@@ -35,7 +39,10 @@ def require_owner(application, actor):
         raise ValidationError(_("Access denied."))
 
 
-def require_commandant(building, actor):
+def require_commandant(
+    building: Building,
+    actor: User,
+) -> None:
     if (
         not actor.is_active
         or actor.role != User.Role.COMMANDANT
@@ -44,7 +51,11 @@ def require_commandant(building, actor):
         raise ValidationError(_("Access denied."))
 
 
-def record_status_change(application, old_status, actor):
+def record_status_change(
+    application: HousingApplication,
+    old_status: str,
+    actor: User,
+) -> ApplicationStatusLog:
     return ApplicationStatusLog.objects.create(
         application=application,
         old_status=old_status,
@@ -54,7 +65,10 @@ def record_status_change(application, old_status, actor):
 
 
 @transaction.atomic
-def cancel_application(application, actor):
+def cancel_application(
+    application: HousingApplication,
+    actor: User,
+) -> HousingApplication:
     application = HousingApplication.objects.select_for_update().get(pk=application.pk)
 
     require_owner(application, actor)
@@ -70,7 +84,10 @@ def cancel_application(application, actor):
 
 
 @transaction.atomic
-def approve_application(application, actor):
+def approve_application(
+    application: HousingApplication,
+    actor: User,
+) -> HousingApplication:
     application = HousingApplication.objects.select_for_update().get(pk=application.pk)
 
     require_commandant(application.preferred_building, actor)
@@ -98,7 +115,11 @@ def approve_application(application, actor):
 
 
 @transaction.atomic
-def reject_application(application, actor, reason):
+def reject_application(
+    application: HousingApplication,
+    actor: User,
+    reason: str,
+) -> HousingApplication:
     application = HousingApplication.objects.select_for_update().get(pk=application.pk)
 
     require_commandant(application.preferred_building, actor)
@@ -134,12 +155,12 @@ def reject_application(application, actor, reason):
 
 @transaction.atomic
 def assign_bed(
-    application,
-    actor,
-    bed_id,
-    start_date,
-    planned_end_date,
-):
+    application: HousingApplication,
+    actor: User,
+    bed_id: int,
+    start_date: date,
+    planned_end_date: date,
+) -> Residency:
     application = HousingApplication.objects.select_for_update().get(pk=application.pk)
 
     require_commandant(application.preferred_building, actor)
@@ -210,7 +231,7 @@ def assign_bed(
         partial(
             rebuild_building_occupancy.delay,
             building.pk,
-            ),
+        ),
         robust=True,
     )
 
@@ -218,7 +239,11 @@ def assign_bed(
 
 
 @transaction.atomic
-def move_out(residency, actor, actual_end_date):
+def move_out(
+    residency: Residency,
+    actor: User,
+    actual_end_date: date,
+) -> Residency:
     residency = Residency.objects.select_for_update().get(pk=residency.pk)
     building_id = residency.bed.room.floor.building_id
 

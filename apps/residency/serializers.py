@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from django.utils.translation import gettext_lazy as _
 
+from apps.housing.models import Bed, Building, Room
 from apps.residency.constants import ApplicationStatus
 from apps.residency.models import (
     ApplicationStatusLog,
@@ -10,8 +11,76 @@ from apps.residency.models import (
 )
 
 
+class BuildingSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Building
+        fields = ("id", "name", "address")
+        read_only_fields = fields
+
+
+class RoomSummarySerializer(serializers.ModelSerializer):
+    building = BuildingSummarySerializer(
+        source="floor.building",
+        read_only=True,
+    )
+    floor_number = serializers.IntegerField(
+        source="floor.number",
+        read_only=True,
+    )
+
+    class Meta:
+        model = Room
+        fields = (
+            "id",
+            "number",
+            "room_type",
+            "floor_number",
+            "building",
+        )
+        read_only_fields = fields
+
+
+class BedSummarySerializer(serializers.ModelSerializer):
+    room = RoomSummarySerializer(read_only=True)
+
+    class Meta:
+        model = Bed
+        fields = (
+            "id",
+            "number",
+            "state",
+            "room",
+        )
+        read_only_fields = fields
+
+
+class ApplicationSummarySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = HousingApplication
+        fields = ("id", "status")
+        read_only_fields = fields
+
+
 class HousingApplicationSerializer(serializers.ModelSerializer):
     """Read-only representation of a housing application."""
+
+    preferred_building_details = BuildingSummarySerializer(
+        source="preferred_building",
+        read_only=True,
+    )
+
+    status_log_count = serializers.SerializerMethodField()
+
+    def get_status_log_count(
+        self,
+        obj: HousingApplication,
+    ) -> int:
+        count = getattr(obj, "status_log_count", None)
+
+        if count is not None:
+            return count
+
+        return obj.status_logs.count()
 
     class Meta:
         model = HousingApplication
@@ -27,6 +96,8 @@ class HousingApplicationSerializer(serializers.ModelSerializer):
             "rejection_reason",
             "created_at",
             "updated_at",
+            "preferred_building_details",
+            "status_log_count",
         )
         read_only_fields = fields
 
@@ -82,6 +153,11 @@ class HousingApplicationUpdateSerializer(serializers.ModelSerializer):
 class ResidencySerializer(serializers.ModelSerializer):
     """Read-only representation of a student residency."""
 
+    bed_details = BedSummarySerializer(
+        source="bed",
+        read_only=True,
+    )
+
     class Meta:
         model = Residency
         fields = (
@@ -95,12 +171,18 @@ class ResidencySerializer(serializers.ModelSerializer):
             "status",
             "created_at",
             "updated_at",
+            "bed_details",
         )
         read_only_fields = fields
 
 
 class ApplicationStatusLogSerializer(serializers.ModelSerializer):
     """Read-only application status history."""
+
+    application_details = ApplicationSummarySerializer(
+        source="application",
+        read_only=True,
+    )
 
     class Meta:
         model = ApplicationStatusLog
@@ -112,6 +194,7 @@ class ApplicationStatusLogSerializer(serializers.ModelSerializer):
             "changed_by",
             "created_at",
             "updated_at",
+            "application_details",
         )
         read_only_fields = fields
 
