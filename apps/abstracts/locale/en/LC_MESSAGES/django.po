@@ -1,0 +1,27 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: dormdesk\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Shared base"
+msgstr "Shared base"
+
+msgid "created at"
+msgstr "created at"
+
+msgid "updated at"
+msgstr "updated at"
+
+msgid "Too many requests"
+msgstr "Too many requests"
+
+msgid "Authentication is required for this limit."
+msgstr "Authentication is required for this limit."
+
+msgid "The cache is unavailable."
+msgstr "The cache is unavailable."

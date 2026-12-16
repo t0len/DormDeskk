@@ -6,23 +6,23 @@ from django.core.cache import cache
 
 from apps.abstracts.rate_limit import CacheUnavailable
 from apps.abstracts.redis_keys import (
-    otp_key, 
-    token_key, 
-    language_key, 
+    language_key,
+    otp_key,
     profile_reminder_key,
+    token_key,
 )
-
-from apps.users.constants import(
+from apps.users.constants import (
     LANGUAGE_CACHE_TTL_SECONDS,
+    MIN_REVOKE_TTL_SECONDS,
     OTP_CODE_LENGTH,
     OTP_DIGIT_BASE,
     OTP_TTL_SECONDS,
     PROFILE_REMINDER_INTERVAL_SECONDS,
     REMINDER_SENT_VALUE,
-    TOKEN_BYTES_LENGTH,
-    TOKEN_TTL_SECONDS
+    REVOKED_TOKEN_VALUE,
 )
 from apps.users.models import User
+
 
 def remember_preferred_language(user: User) -> None:
     """Store the user's language in redis. A cache outage is ignored"""
@@ -33,6 +33,7 @@ def remember_preferred_language(user: User) -> None:
         cache.set(language_key(user.pk), language, timeout=LANGUAGE_CACHE_TTL_SECONDS)
     except RedisError:
         return
+
 
 def cached_preferred_language(user: User) -> str | None:
 
@@ -45,31 +46,26 @@ def cached_preferred_language(user: User) -> str | None:
     return None
 
 
-def issue_token(user: User) -> str:
+def revoke_jti(jti: str, ttl_seconds: int) -> None:
+    """Mark jwt id as revoked until token would expire anyway"""
 
-    token = secrets.token_urlsafe(TOKEN_BYTES_LENGTH)
     try:
-        cache.set(token_key(token), user.pk, timeout=TOKEN_TTL_SECONDS)
-    except RedisError as exc:
-        raise CacheUnavailable from exc
-    return token
-
-
-def revoke_token(token: str) -> None:
-    try:
-        cache.delete(token_key(token))
+        cache.set(
+            token_key(jti),
+            REVOKED_TOKEN_VALUE,
+            timeout=max(ttl_seconds, MIN_REVOKE_TTL_SECONDS),
+        )
     except RedisError as exc:
         raise CacheUnavailable from exc
 
-def user_id_for_token(token: str) -> int | None:
 
+def is_jti_revoked(jti: str) -> bool:
+    """Return whether the JWT id was revoked by logout"""
     try:
-        user_id = cache.get(token_key(token))
+        return cache.get(token_key(jti)) is not None
     except RedisError as exc:
         raise CacheUnavailable from exc
-    if isinstance(user_id, int):
-        return user_id
-    return None
+
 
 def store_otp(user_id: int) -> str:
 
@@ -81,6 +77,7 @@ def store_otp(user_id: int) -> str:
     except RedisError as exc:
         raise CacheUnavailable from exc
     return code
+
 
 def verify_otp(user_id: int, code: str) -> bool:
 
@@ -96,6 +93,7 @@ def verify_otp(user_id: int, code: str) -> bool:
         raise CacheUnavailable from exc
     return True
 
+
 def mark_profile_reminder_sent(user_id: int) -> bool:
 
     try:
@@ -103,7 +101,7 @@ def mark_profile_reminder_sent(user_id: int) -> bool:
             cache.add(
                 profile_reminder_key(user_id),
                 REMINDER_SENT_VALUE,
-                timeout=PROFILE_REMINDER_INTERVAL_SECONDS
+                timeout=PROFILE_REMINDER_INTERVAL_SECONDS,
             )
         )
 

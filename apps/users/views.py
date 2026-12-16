@@ -109,6 +109,7 @@ def password_change(request: HttpRequest) -> HttpResponse:
         return redirect("users:password_change_done")
     return render(request, "users/password_change.html", {"form": form})
 
+
 @login_required
 def password_change_done(request: HttpRequest) -> HttpResponse:
     """Confirm that the password was changed."""

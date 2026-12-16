@@ -2,11 +2,13 @@ from rest_framework.permissions import BasePermission
 
 from apps.users.services import is_commandant
 
+
 class RolePermission(BasePermission):
     role_checks = ()
 
     def has_permission(self, request, view):
         return any(check(request.user) for check in self.role_checks)
+
 
 class ManagedBuildingPermission(RolePermission):
     """Checking for comandant's access to the object of his building
@@ -25,14 +27,14 @@ class ManagedBuildingPermission(RolePermission):
 
     """
 
-    role_checks = (is_commandant, )
+    role_checks = (is_commandant,)
 
     def get_building(self, obj):
         raise NotImplementedError
 
     def has_object_permission(self, request, view, obj):
         building = self.get_building(obj)
-        return(
+        return (
             building is not None
             and is_commandant(request.user)
             and building.commandant_id == request.user.pk

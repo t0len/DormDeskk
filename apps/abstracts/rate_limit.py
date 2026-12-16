@@ -9,7 +9,7 @@ from django.core.cache import cache
 from django.http import HttpRequest, JsonResponse
 from django.utils.translation import gettext as _
 
-from apps.abstracts.constants import(
+from apps.abstracts.constants import (
     MIN_RATE_LIMIT,
     RATE_LIMIT_COUNTER_START,
     RATE_LIMIT_PERIODS,
@@ -31,22 +31,24 @@ R = TypeVar("R")
 RateLimitScopeName = str
 RateLimitPeriodName = str
 
+
 class CacheUnavailable(Exception):
     """Redis cannot serve a read or a write"""
 
+
 def rate_limit(
-        *,
-        scope: RateLimitScopeName,
-        limit: int,
-        per: RateLimitPeriodName,
+    *,
+    scope: RateLimitScopeName,
+    limit: int,
+    per: RateLimitPeriodName,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """
-    limit how often a view may be called for a user, an IP, or either 
+    limit how often a view may be called for a user, an IP, or either
     """
     if scope not in RATE_LIMIT_SCOPES:
         allowed = ", ".join(sorted(RATE_LIMIT_SCOPES))
         raise ValueError(f"scope must be one of: {allowed}")
-    
+
     if per not in RATE_LIMIT_PERIODS:
         allowed = ", ".join(sorted(RATE_LIMIT_PERIODS))
         raise ValueError(f"per must be one of: {allowed}")
@@ -79,7 +81,9 @@ def rate_limit(
             return view(*args, **kwargs)
 
         return wrapper
+
     return decorator
+
 
 def _find_request(args: tuple[object, ...]) -> HttpRequest:
     """
@@ -90,6 +94,7 @@ def _find_request(args: tuple[object, ...]) -> HttpRequest:
         if isinstance(meta, dict) and hasattr(candidate, "user"):
             return cast(HttpRequest, candidate)
     raise ValueError(RATE_LIMIT_REQUEST_MISSING)
+
 
 def _identity(request: HttpRequest, scope: str) -> str | None:
     """
@@ -106,9 +111,10 @@ def _identity(request: HttpRequest, scope: str) -> str | None:
     if scope == RATE_LIMIT_SCOPE_USER_OR_IP:
         if authenticated:
             return str(user.pk)
-        
+
         return _client_ip(request)
     return None
+
 
 def _client_ip(request: HttpRequest) -> str:
     """
@@ -120,6 +126,7 @@ def _client_ip(request: HttpRequest) -> str:
     if not isinstance(address, str) or not address.strip():
         return UNKNOWN_CLIENT_IP
     return address.strip()
+
 
 def _consume(
     scope: str,
@@ -145,22 +152,25 @@ def _consume(
         raise CacheUnavailable from exc
     return count <= limit
 
+
 def _too_many_response(window_seconds: int) -> JsonResponse:
     """
     Return a JSON response indicating that the rate limit has been exceeded.
     """
     response = JsonResponse(
-        {"detail": _("Too many requests")} ,
+        {"detail": _("Too many requests")},
         status=HTTPStatus.TOO_MANY_REQUESTS,
     )
     response["Retry-After"] = str(window_seconds)
     return response
+
 
 def _authentication_required_response() -> JsonResponse:
     return JsonResponse(
         {"detail": _("Authentication is required for this limit.")},
         status=HTTPStatus.UNAUTHORIZED,
     )
+
 
 def _cache_down_response() -> JsonResponse:
     return JsonResponse(
