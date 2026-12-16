@@ -1,4 +1,4 @@
-from apps.abstracts.constants import(
+from apps.abstracts.constants import (
     KEY_SEPARATOR,
     LANGUAGE_KEY_PREFIX,
     OTP_KEY_PREFIX,
@@ -38,7 +38,8 @@ def language_key(user_id: int) -> str:
 
 def rate_limit_key(scope: str, identity: str, view_name: str) -> str:
     """
-    Generate a Redis key for storing rate limit data for a specific scope and identifier.
+    Generate a Redis key for storing rate limit data
+    for a specific scope and identifier.
     """
     return build_key(RATE_LIMIT_KEY_PREFIX, scope, identity, view_name)
 
@@ -48,6 +49,3 @@ def profile_reminder_key(user_id: int) -> str:
     Generate a Redis key for storing profile reminder data for a specific user.
     """
     return build_key(PROFILE_REMINDER_KEY_PREFIX, user_id)
-
-
-

@@ -6,6 +6,7 @@ from django.contrib.auth.forms import AuthenticationForm, ReadOnlyPasswordHashFi
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpRequest
+from django.utils.translation import gettext_lazy as _
 
 from apps.users.models import StudentProfile, User
 
@@ -18,21 +19,29 @@ class EmailAuthenticationForm(AuthenticationForm):
         **kwargs: Any,
     ) -> None:
         super().__init__(request, *args, **kwargs)
-        self.fields["username"].label = "Email"
+        self.fields["username"].label = _("email")
 
 
 class StudentRegistrationForm(forms.Form):
-    email = forms.EmailField(label="Email")
-    first_name = forms.CharField(label="Имя", max_length=150)
-    last_name = forms.CharField(label="Фамилия", max_length=150)
-    phone = forms.CharField(label="Телефон", max_length=20)
-    password1 = forms.CharField(label="Пароль", widget=forms.PasswordInput)
-    password2 = forms.CharField(label="Повтор пароля", widget=forms.PasswordInput)
-    student_number = forms.CharField(label="Номер студенческого", max_length=32)
-    faculty = forms.CharField(label="Факультет", max_length=128)
-    group = forms.CharField(label="Группа", max_length=32)
+    email = forms.EmailField(label=_("email"))
+    first_name = forms.CharField(label=_("first name"), max_length=User.NAME_MAX_LENGTH)
+    last_name = forms.CharField(label=_("last name"), max_length=User.NAME_MAX_LENGTH)
+    phone = forms.CharField(label=_("phone"), max_length=User.PHONE_MAX_LENGTH)
+    password1 = forms.CharField(label=_("password"), widget=forms.PasswordInput)
+    password2 = forms.CharField(
+        label=_("password confirmation"), widget=forms.PasswordInput
+    )
+    student_number = forms.CharField(
+        label=_("student number"), max_length=StudentProfile.STUDENT_NUMBER_MAX_LENGTH
+    )
+    faculty = forms.CharField(
+        label=_("faculty"), max_length=StudentProfile.FACULTY_MAX_LENGTH
+    )
+    group = forms.CharField(
+        label=_("group"), max_length=StudentProfile.GROUP_MAX_LENGTH
+    )
     course = forms.IntegerField(
-        label="Курс",
+        label=_("course"),
         min_value=StudentProfile.MIN_COURSE,
         max_value=StudentProfile.MAX_COURSE,
     )
@@ -40,13 +49,13 @@ class StudentRegistrationForm(forms.Form):
     def clean_email(self) -> str:
         email = User.objects.normalize_email(self.cleaned_data["email"])
         if User.objects.filter(email__iexact=email).exists():
-            raise ValidationError("Пользователь с таким email уже есть.")
+            raise ValidationError(_("A user with this email already exists."))
         return email
 
     def clean_student_number(self) -> str:
         student_number = self.cleaned_data["student_number"].strip()
         if StudentProfile.objects.filter(student_number=student_number).exists():
-            raise ValidationError("Такой номер студенческого уже зарегистрирован.")
+            raise ValidationError(_("This student number is already registered."))
         return student_number
 
     def clean(self) -> dict[str, Any]:
@@ -56,7 +65,7 @@ class StudentRegistrationForm(forms.Form):
         password1 = cleaned_data.get("password1")
         password2 = cleaned_data.get("password2")
         if password1 and password2 and password1 != password2:
-            self.add_error("password2", "Пароли не совпадают.")
+            self.add_error("password2", _("The passwords do not match."))
         if password1 and password2 and password1 == password2:
             try:
                 password_validation.validate_password(password2)
@@ -85,7 +94,7 @@ class StudentRegistrationForm(forms.Form):
 
 
 class ProfileUpdateForm(forms.Form):
-    phone = forms.CharField(label="Телефон", max_length=20)
+    phone = forms.CharField(label=_("phone"), max_length=User.PHONE_MAX_LENGTH)
     group = forms.CharField(label="Группа", max_length=32)
     course = forms.IntegerField(
         label="Курс",
@@ -126,8 +135,10 @@ class StaffProfileForm(forms.Form):
 
 
 class AdminUserCreationForm(forms.ModelForm):
-    password1 = forms.CharField(label="Пароль", widget=forms.PasswordInput)
-    password2 = forms.CharField(label="Повтор пароля", widget=forms.PasswordInput)
+    password1 = forms.CharField(label=_("password"), widget=forms.PasswordInput)
+    password2 = forms.CharField(
+        label=_("password confirmation"), widget=forms.PasswordInput
+    )
 
     class Meta:
         model = User
@@ -137,7 +148,7 @@ class AdminUserCreationForm(forms.ModelForm):
         password1 = self.cleaned_data.get("password1")
         password2 = self.cleaned_data.get("password2")
         if password1 and password2 and password1 != password2:
-            raise ValidationError("Пароли не совпадают.")
+            raise ValidationError(_("The passwords do not match."))
         if password2:
             password_validation.validate_password(password2, self.instance)
         return password2 or ""
@@ -152,8 +163,10 @@ class AdminUserCreationForm(forms.ModelForm):
 
 class AdminUserChangeForm(forms.ModelForm):
     password = ReadOnlyPasswordHashField(
-        label="Пароль",
-        help_text="Пароль хранится в виде хеша. Сменить его можно отдельной формой.",
+        label=_("password"),
+        help_text=_(
+            "The password is stored as a hash. Change it with a separate form."
+        ),
     )
 
     class Meta:

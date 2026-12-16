@@ -8,6 +8,7 @@ SCHEDULE_ATTRIBUTE = "BEAT_SCHEDULE"
 
 BeatSchedule = dict[str, dict[str, Any]]
 
+
 def collect_beat_schedule(instaleld_apps: list[str]) -> BeatSchedule:
     schedule: BeatSchedule = {}
     for app_name in instaleld_apps:

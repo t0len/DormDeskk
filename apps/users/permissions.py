@@ -13,22 +13,26 @@ class IsCommandant(BasePermission):
     def has_permission(self, request: HttpRequest, view: APIView) -> bool:
         return is_commandant(request.user)
 
-    def has_object_permission(self, request: HttpRequest, view: APIView, obj: User) -> bool:
+    def has_object_permission(
+        self, request: HttpRequest, view: APIView, obj: User
+    ) -> bool:
         return is_commandant(request.user)
 
-class IsSelfOrCommandant(BasePermission):
 
+class IsSelfOrCommandant(BasePermission):
     def has_permission(self, request: HttpRequest, view: APIView) -> bool:
         user = request.user
         return bool(getattr(user, "is_authenticated", False) and user.is_active)
 
-    def has_object_permission(self, request: HttpRequest, view: APIView, obj: User) -> bool:
+    def has_object_permission(
+        self, request: HttpRequest, view: APIView, obj: User
+    ) -> bool:
         if is_commandant(request.user):
             return True
         return obj.pk == request.user.pk
 
-class CanManageStudentProfile(BasePermission):
 
+class CanManageStudentProfile(BasePermission):
     def has_permission(self, request: HttpRequest, view: APIView) -> bool:
         user = request.user
         if not getattr(user, "is_authenticated", False) or not user.is_active:
@@ -39,7 +43,9 @@ class CanManageStudentProfile(BasePermission):
             return is_student(user) or is_commandant(user)
         return False
 
-    def has_object_permission(self, request: HttpRequest, view: APIView, obj: StudentProfile) -> bool:
+    def has_object_permission(
+        self, request: HttpRequest, view: APIView, obj: StudentProfile
+    ) -> bool:
         if is_commandant(request.user):
             return True
         if request.method == "DELETE" or not is_student(request.user):

@@ -1,15 +1,25 @@
+from datetime import timedelta
 from pathlib import Path
+
 from celery.schedules import crontab
 
 from apps.abstracts.constants import CACHE_KEY_PREFIX
+from apps.users.constants import (
+    ACCESS_TOKEN_TTL_MINUTES,
+    JWT_AUTH_HEADER_TYPE,
+    JWT_ID_CLAIM,
+    JWT_USER_ID_CLAIM,
+    JWT_USER_ID_FIELD,
+    REFRESH_TOKEN_TTL_DAYS,
+)
 from settings.beat import collect_beat_schedule
 from settings.conf import (
-    ALLOWED_HOSTS, 
+    ALLOWED_HOSTS,
     CELERY_BROKER_URL,
     CELERY_RESULT_BACKEND,
     DEBUG,
     DEFAULT_FROM_EMAIL,
-    REDIS_URL, 
+    REDIS_URL,
     SECRET_KEY,
 )
 
@@ -32,6 +42,8 @@ DJANGO_APPS = [
 ]
 PROJECT_APPS = [
     "rest_framework",
+    "rest_framework_simplejwt",
+    "django_filters",
     "apps.abstracts",
     "apps.users",
     "apps.housing",
@@ -101,9 +113,24 @@ USE_I18N = True
 USE_TZ = True
 
 REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "apps.users.authentication.RedisTokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ),
+    "DEFAULT_FILTER_BACKENDS": ("django_filters.rest_framework.DjangoFilterBackend",),
     "DEFAULT_PAGINATION_CLASS": ("rest_framework.pagination.PageNumberPagination"),
     "PAGE_SIZE": 10,
     "EXCEPTION_HANDLER": "settings.api_exceptions.custom_exception_handler",
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=ACCESS_TOKEN_TTL_MINUTES),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=REFRESH_TOKEN_TTL_DAYS),
+    "AUTH_HEADER_TYPES": (JWT_AUTH_HEADER_TYPE),
+    "USER_ID_FIELD": JWT_USER_ID_FIELD,
+    "USER_ID_CLAIM": JWT_USER_ID_CLAIM,
+    "JTI_CLAIM": JWT_ID_CLAIM,
+    "UPDATE_LAST_LOGIN": True,
 }
 
 CACHES = {
