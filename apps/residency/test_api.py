@@ -1,3 +1,13 @@
+from django.conf import settings
+from django.core import mail
+
+from apps.housing.tasks import rebuild_building_occupancy
+from apps.residency.tasks import (
+    flag_overdue_residencies,
+    notify_application_decision,
+    notify_student_move_out,
+)
+
 from rest_framework_simplejwt.tokens import AccessToken
 from apps.users.tokens import revoke_token
 
@@ -1042,4 +1052,130 @@ class ResidencyAPITests(APITestCase):
             response = self.client.get(url)
 
             self.assertEqual(response.status_code, 403)
+
+    def test_celery_approval_notification(self) -> None:
+        self.application.status = ApplicationStatus.APPROVED
+        self.application.save()
+
+        result = notify_application_decision.apply(
+            args=[self.application.pk],
+            throw=True,
+        ).get()
+
+        self.assertTrue(result)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(
+            mail.outbox[0].to,
+            [self.student.email],
+        )
+
+    def test_celery_rejection_notification(self) -> None:
+        self.application.status = ApplicationStatus.REJECTED
+        self.application.rejection_reason = "No available beds"
+        self.application.save()
+
+        result = notify_application_decision.apply(
+            args=[self.application.pk],
+            throw=True,
+        ).get()
+
+        self.assertTrue(result)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(
+            "No available beds",
+            mail.outbox[0].body,
+        )
+
+    def test_celery_move_out_notification(self) -> None:
+        self.residency.status = ResidencyStatus.ENDED
+        self.residency.actual_end_date = date(2026, 12, 1)
+        self.residency.save()
+
+        result = notify_student_move_out.apply(
+            args=[self.residency.pk],
+            throw=True,
+        ).get()
+
+        self.assertTrue(result)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(
+            mail.outbox[0].to,
+            [self.student.email],
+        )
+
+    def test_celery_periodic_overdue_task(self) -> None:
+        schedule = settings.CELERY_BEAT_SCHEDULE
+
+        self.assertIn(
+            "residency-flag-overdue-residencies",
+            schedule,
+        )
+
+        with patch(
+            "apps.residency.tasks.timezone.localdate",
+            return_value=date(2027, 6, 2),
+        ):
+            result = flag_overdue_residencies.apply(
+                throw=True,
+            ).get()
+
+        self.assertEqual(result, 1)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(
+            mail.outbox[0].to,
+            [self.commandant.email],
+        )
+
+    def test_web_application_rate_limit(self) -> None:
+        self.client.force_login(self.student)
+
+        for _ in range(5):
+            response = self.client.post(
+                "/residency/applications/create/",
+                {},
+            )
+            self.assertEqual(response.status_code, 200)
+
+        response = self.client.post(
+            "/residency/applications/create/",
+            {},
+        )
+
+        self.assertEqual(response.status_code, 429)
+
+    def test_occupancy_cache_after_move_out(self) -> None:
+        self.client.force_authenticate(user=self.commandant)
+
+        cache_key = (
+            f"housing:building:{self.building.pk}:free_beds"
+        )
+
+        with patch(
+            "apps.housing.tasks.timezone.localdate",
+            return_value=date(2026, 12, 1),
+        ):
+            rebuild_building_occupancy.run(self.building.pk)
+
+            self.assertEqual(cache.get(cache_key), 0)
+
+            with (
+                patch(
+                    "apps.residency.business."
+                    "rebuild_building_occupancy.delay",
+                    side_effect=rebuild_building_occupancy.run,
+                ),
+                patch(
+                    "apps.residency.business."
+                    "notify_student_move_out.delay",
+                ),
+                self.captureOnCommitCallbacks(execute=True),
+            ):
+                response = self.client.post(
+                    f"{self.residency_url(self.residency.pk)}move-out/",
+                    {"actual_end_date": "2026-12-01"},
+                    format="json",
+                )
+
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(cache.get(cache_key), 1)
 
